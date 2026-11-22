@@ -69,6 +69,10 @@ async function fetchArticleSummary(articleTitle: string, language: string): Prom
   };
 }
 
+/**
+ * Wikipedia summary of a book in `language`: searches Wikidata for a written work (title plus author surname),
+ * follows its link to that language's Wikipedia and reads the article summary. Undefined when any step finds nothing.
+ */
 export async function fetchWorkSummary(
   title: string,
   author: string | undefined,

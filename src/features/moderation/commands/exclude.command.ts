@@ -8,6 +8,7 @@ import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework"
 import { Command } from "@sapphire/framework";
 import { MessageFlags, PermissionFlagsBits } from "discord.js";
 
+/** /exclude, takes a member out of everything the bot does, or readmits them. Their points are kept. */
 export class ExcludeCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {

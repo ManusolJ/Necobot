@@ -14,6 +14,7 @@ declare module "@sapphire/framework" {
   }
 }
 
+/** Requires /settings to have been run in this guild. Rejects direct messages. */
 export class GuildConfiguredPrecondition extends Precondition {
   public constructor(context: Precondition.LoaderContext, options: Precondition.Options) {
     super(context, { ...options, name: "GuildConfigured" });

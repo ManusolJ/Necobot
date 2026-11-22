@@ -13,6 +13,10 @@ const srcRoot = dirname(fileURLToPath(import.meta.url));
 const sharedPath = join(srcRoot, "shared");
 const featuresPath = join(srcRoot, "features");
 
+/**
+ * Registers shared/ and every features/<name>/ folder as a Sapphire piece root, so pieces are found by
+ * folder name (commands/, listeners/, preconditions/, scheduled-tasks/). Exits if assets/ is missing.
+ */
 export function registerStores(client: SapphireClient): void {
   const audioPath = assetPath("audio");
 
@@ -32,6 +36,7 @@ export function registerStores(client: SapphireClient): void {
   }
 }
 
+/** Exits if a piece store loaded nothing, which usually means the build put files in the wrong place. */
 export function assertPiecesLoaded(client: SapphireClient): void {
   const counts = Object.fromEntries([...client.stores.entries()].map(([name, store]) => [name, store.size]));
 

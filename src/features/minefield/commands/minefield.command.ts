@@ -11,6 +11,7 @@ import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework"
 import { MessageFlags } from "discord.js";
 import { Command } from "@sapphire/framework";
 
+/** /minefield, buys mines for the main channel at MINE_COST each. */
 export class MinefieldCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {

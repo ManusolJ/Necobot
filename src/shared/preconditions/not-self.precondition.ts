@@ -14,6 +14,7 @@ function hasSelfTarget(options: readonly CommandInteractionOption[], callerId: s
   return options.some((option) => option.user?.id === callerId || hasSelfTarget(option.options ?? [], callerId));
 }
 
+/** Rejects the command if any user option, including in subcommands, is the caller. */
 export class NotSelfPrecondition extends Precondition {
   public constructor(context: Precondition.LoaderContext, options: Precondition.Options) {
     super(context, { ...options, name: "NotSelf" });

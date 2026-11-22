@@ -6,6 +6,7 @@ import { GuildMember } from "discord.js";
 
 const UNKNOWN_GUILD = "unknown";
 
+/** Throws GuildMemberNotFound outside a guild. */
 export function requireGuildId(interaction: ChatInputCommandInteraction): string {
   if (interaction.guildId === null) {
     throw new GuildMemberNotFound(UNKNOWN_GUILD);
@@ -14,6 +15,7 @@ export function requireGuildId(interaction: ChatInputCommandInteraction): string
   return interaction.guildId;
 }
 
+/** Throws GuildMemberNotFound outside a guild or when the member is not cached. */
 export function requireGuildMember(interaction: ChatInputCommandInteraction): {
   guildId: string;
   member: GuildMember;

@@ -8,6 +8,7 @@ import type { ChatInputCommandInteraction, InteractionReplyOptions } from "disco
 import { Command } from "@sapphire/framework";
 import { EmbedBuilder, MessageFlags } from "discord.js";
 
+/** The /info embed, built from INFO_COMMAND_GROUPS. A test fails when a command is missing from that list. */
 export function buildInfoEmbed(iconUrl?: string): EmbedBuilder {
   const embed = new EmbedBuilder()
     .setColor(EMBED_COLOR)

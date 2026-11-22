@@ -18,6 +18,7 @@ const BEATS: Record<RpsChoice, RpsChoice> = {
   scissors: "paper",
 };
 
+/** Who wins a round: "challenger", "target" or "draw". */
 export function resolveRps(challenger: RpsChoice, target: RpsChoice): RpsOutcome {
   if (challenger === target) {
     return "draw";
@@ -47,6 +48,7 @@ export async function cancelDuel(sessionId: number): Promise<void> {
   await refundGameSession(sessionId);
 }
 
+/** Both players get their stake back. */
 export async function settleDuelDraw(
   sessionId: number,
   challengerId: string,
@@ -56,10 +58,12 @@ export async function settleDuelDraw(
   await settleGameSession(sessionId, { [challengerId]: bet, [targetId]: bet });
 }
 
+/** The winner takes both stakes. */
 export async function settleDuelWin(sessionId: number, winnerId: string, bet: number): Promise<void> {
   await settleGameSession(sessionId, { [winnerId]: bet * 2 });
 }
 
+/** Only the players who chose get their stake back. */
 export async function settleDuelAbandoned(
   sessionId: number,
   chooserIds: readonly string[],

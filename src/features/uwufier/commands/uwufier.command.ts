@@ -21,6 +21,10 @@ import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework"
 import { MessageFlags } from "discord.js";
 import { Command } from "@sapphire/framework";
 
+/**
+ * /uwufier, pays UWUFY_COST to uwufy the target's next UWUFY_MESSAGE_COUNT messages.
+ * Replaces any count they had left instead of adding to it.
+ */
 export class UwufierCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {

@@ -2,6 +2,7 @@ import { logger } from "@infrastructure/config/logger.config.js";
 
 import type { InteractionReplyOptions, RepliableInteraction } from "discord.js";
 
+/** Replies, or follows up if the interaction was already answered. Never throws; failures are logged. */
 export async function safeReply(interaction: RepliableInteraction, reply: InteractionReplyOptions): Promise<void> {
   try {
     if (interaction.replied || interaction.deferred) {

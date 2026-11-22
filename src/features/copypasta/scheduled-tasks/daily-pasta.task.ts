@@ -26,6 +26,10 @@ declare module "@sapphire/plugin-scheduled-tasks" {
   }
 }
 
+/**
+ * Daily, posts one copypasta to every guild's copypasta channel. It is marked as posted only if at least
+ * one guild received it; if none did, the job fails and BullMQ retries it.
+ */
 export class DailyPastaTask extends ScheduledTask<"dailyPasta"> {
   public constructor(context: ScheduledTask.LoaderContext, options: ScheduledTask.Options) {
     super(context, {

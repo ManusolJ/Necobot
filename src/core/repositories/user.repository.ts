@@ -12,8 +12,15 @@ import type { PgTable, PgUpdateSetSource } from "drizzle-orm/pg-core";
 
 import { and, eq, gt, gte, isNull, lt, ne, or, sql } from "drizzle-orm";
 
+// A guild member is three rows: user_data, user_state and user_stats. Writes go through writeGuildUser,
+// which creates any missing row, so the three always exist together.
+
 type UserTable = typeof userData | typeof userState | typeof userStats;
 
+/**
+ * values: inserted for a new row. set: applied to an existing row (defaults to values).
+ * setWhere: the update to an existing row only runs when this holds.
+ */
 type RowWrite<TTable extends UserTable> = {
   values: Omit<TTable["$inferInsert"], "guildId" | "userId">;
   set?: PgUpdateSetSource<TTable>;
@@ -60,6 +67,7 @@ function selectGuildUsers(executor: DbExecutor) {
     .innerJoin(userStats, and(eq(userStats.guildId, userData.guildId), eq(userStats.userId, userData.userId)));
 }
 
+/** Returns false when setWhere blocked the update. */
 async function upsertRow<TTable extends UserTable>(
   executor: DbExecutor,
   table: TTable,
@@ -90,6 +98,10 @@ async function upsertRow<TTable extends UserTable>(
   return written.length > 0;
 }
 
+/**
+ * Upserts the three rows in one transaction and returns the member.
+ * Returns undefined when a guarded write (setWhere) did not apply.
+ */
 async function writeGuildUser(
   guildId: string,
   userId: string,
@@ -119,6 +131,7 @@ export async function findGuildUser(
   return row;
 }
 
+/** Takes points only if the balance covers them. Returns undefined otherwise, or when the member has no row. */
 export async function deductGuildUserPoints(
   guildId: string,
   userId: string,
@@ -134,6 +147,10 @@ export async function deductGuildUserPoints(
   return charged ? findGuildUser(guildId, userId, executor) : undefined;
 }
 
+/**
+ * Adds each delta to the member's counters, creating the member if needed.
+ * A new member starts at max(0, delta) points, so nobody is created in debt.
+ */
 export async function applyGuildUserDelta(
   input: {
     guildId: string;
@@ -183,6 +200,7 @@ export async function setGuildUserExclusion(
   return writeGuildUser(guildId, userId, { data: { values: { excludedAt } } }, executor);
 }
 
+/** Sets how many of the member's next messages get uwufied. Replaces the count, does not add to it. */
 export async function setGuildUserUwufication(
   guildId: string,
   userId: string,
@@ -192,6 +210,7 @@ export async function setGuildUserUwufication(
   return writeGuildUser(guildId, userId, { state: { values: { isUwufied: numberOfMessages } } }, executor);
 }
 
+/** Uses one uwufied message. Returns undefined when none were left. */
 export async function consumeGuildUserUwufication(
   guildId: string,
   userId: string,
@@ -206,6 +225,7 @@ export async function consumeGuildUserUwufication(
   return consumed ? findGuildUser(guildId, userId, executor) : undefined;
 }
 
+/** Gives back one uwufied message after a failed rewrite. */
 export async function restoreGuildUserUwufication(
   guildId: string,
   userId: string,
@@ -234,6 +254,7 @@ export async function setGuildUserBirthday(
   );
 }
 
+/** Members of every guild whose birthday matches one of the keys. Excluded members are left out. */
 export async function findGuildUsersByBirthday(
   keys: readonly Birthday[],
   executor: DbExecutor = db,
@@ -247,6 +268,7 @@ export async function findGuildUsersByBirthday(
   return selectGuildUsers(executor).where(and(or(...matches), isNull(userData.excludedAt)));
 }
 
+/** Stamps the year and credits the gift in one transaction. Returns undefined if this year was already paid. */
 export async function claimGuildUserBirthdayGift(
   guildId: string,
   userId: string,
@@ -284,6 +306,7 @@ export async function claimGuildUserBirthdayGift(
   });
 }
 
+/** Stamps the warning year. Returns undefined if this year's warning was already claimed. */
 export async function claimGuildUserBirthdayWarning(
   guildId: string,
   userId: string,
@@ -308,6 +331,7 @@ function notStampedSince(column: DailyStampColumn, since: Date): SQL {
   return sql`(${isNull(column)} OR ${lt(column, since)})`;
 }
 
+/** Stamps today's /monster-time attempt. Returns undefined if one was already stamped since startOfDay. */
 export async function claimGuildUserDailyDrink(
   guildId: string,
   userId: string,
@@ -327,6 +351,7 @@ export async function claimGuildUserDailyDrink(
   );
 }
 
+/** Overwrites the /monster-time stamp. Used to hand an attempt back. */
 export async function setGuildUserLastDrinkedAt(
   guildId: string,
   userId: string,
@@ -342,6 +367,7 @@ export async function setGuildUserLastDrinkedAt(
   return updated ? findGuildUser(guildId, userId, executor) : undefined;
 }
 
+/** Stamps today's /beg. Returns undefined if one was already stamped since startOfDay. */
 export async function claimGuildUserDailyBeg(
   guildId: string,
   userId: string,
@@ -361,6 +387,7 @@ export async function claimGuildUserDailyBeg(
   );
 }
 
+/** Applies the drink's points (negative on weekdays) and counts the drink. Only gains count as historical points. */
 export async function recordMonsterDrink(
   input: {
     guildId: string;
@@ -393,6 +420,7 @@ export async function recordMonsterDrink(
   );
 }
 
+/** Credits the beg reward (0 for a failed beg) and counts the attempt. */
 export async function recordBegAttempt(
   input: {
     guildId: string;

@@ -5,6 +5,10 @@ import type { ChatMessage } from "@shared/types/chat-message.type.js";
 
 import { AI_MODEL_NAME, AI_KEEP_ALIVE, AI_MAX_REPLY_TOKENS, AI_GENERATION_TIMEOUT_MS } from "./ollama.constants.js";
 
+/**
+ * Sends the conversation to the persona model and returns its reply without <think> blocks.
+ * Returns undefined on any failure or an empty reply.
+ */
 export async function requestChatCompletion(messages: ChatMessage[]): Promise<string | undefined> {
   try {
     const response = await fetch(`${env.OLLAMA_URL}/api/chat`, {

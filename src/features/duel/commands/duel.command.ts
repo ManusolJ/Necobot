@@ -68,6 +68,7 @@ const CHOICE_ID_PREFIX = "duel-";
 const ACCEPT_ID = "duel-accept";
 const DENY_ID = "duel-deny";
 
+/** Collector end reason for "finished normally". Any other reason is treated as a timeout. */
 const HANDLED = "handled";
 
 const TIMEOUT_MINUTES = Math.round(DUEL_PHASE_TIMEOUT_MS / 60_000);
@@ -92,6 +93,12 @@ function conclude(embed: EmbedBuilder, description: string): { embeds: EmbedBuil
   return { embeds: [EmbedBuilder.from(embed).setDescription(description)], components: [] };
 }
 
+/**
+ * /duel, rock-paper-scissors.
+ * - No opponent, or the bot: a free game; a win pays DUEL_VS_BOT_REWARD.
+ * - Another member: the bet is held in a game session. The target accepts in the main channel, both choose, and
+ *   the winner takes both stakes. Each phase times out after DUEL_PHASE_TIMEOUT_MS.
+ */
 export class DuelCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {
@@ -135,6 +142,7 @@ export class DuelCommand extends Command {
     await this.runVersusUser(interaction, guildId, member, opponent, bet);
   }
 
+  /** Runs when a collector ends. Does nothing for HANDLED; on a timeout runs onExpire, then edits the message. */
   private expireWith(
     edit: (payload: { embeds: EmbedBuilder[]; components: [] }) => Promise<unknown>,
     embed: EmbedBuilder,
@@ -453,6 +461,7 @@ export class DuelCommand extends Command {
     });
   }
 
+  /** Whoever chose gets their stake back; whoever did not loses it. */
   private async settleAbandonedDuel(
     sessionId: number,
     duelists: string[],

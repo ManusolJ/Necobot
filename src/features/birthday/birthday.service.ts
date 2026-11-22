@@ -28,6 +28,7 @@ import type { SendableChannels } from "discord.js";
 
 import { container } from "@sapphire/framework";
 
+/** Parses DD/MM. Accepts 29/02. */
 export function parseBirthday(input: string): Birthday | undefined {
   const match = BIRTHDAY_PATTERN.exec(input.trim());
 
@@ -60,6 +61,7 @@ export function isLeapDay(birthday: Birthday): boolean {
   return birthday.day === LEAP_DAY.day && birthday.month === LEAP_DAY.month;
 }
 
+/** Birthdays to celebrate on this date. In non-leap years 28/02 also celebrates 29/02. */
 export function getBirthdayKeysForDate(date: DateTime): Birthday[] {
   const keys: Birthday[] = [{ day: date.day, month: date.month }];
 
@@ -72,6 +74,7 @@ export function getBirthdayKeysForDate(date: DateTime): Birthday[] {
 
 const MENTION_SEPARATOR = ", ";
 
+/** Mentions joined as "a, b y c". Past `budget` characters the list is cut and the overflow note appended. */
 export function formatMentionList(userIds: readonly string[], budget = Number.POSITIVE_INFINITY): string {
   const mentions = userIds.map((userId) => `<@${userId}>`);
 
@@ -196,6 +199,10 @@ async function announceUpcoming(channel: SendableChannels, users: readonly Guild
   await channel.send({ content });
 }
 
+/**
+ * Pays and announces today's birthdays and warns about those BIRTHDAY_WARNING_DAYS ahead, in each guild's
+ * main channel. Every gift and warning is claimed once per year, so running it twice in a day is safe.
+ */
 export async function runBirthdaySweep(now: DateTime = nowInBotZone()): Promise<void> {
   const today = now.startOf("day");
   const warningDay = today.plus({ days: BIRTHDAY_WARNING_DAYS });

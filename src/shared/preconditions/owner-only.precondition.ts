@@ -10,6 +10,7 @@ declare module "@sapphire/framework" {
   }
 }
 
+/** Only BOT_OWNER_ID may run the command. If it is unset, nobody can. */
 export class OwnerOnlyPrecondition extends Precondition {
   public constructor(context: Precondition.LoaderContext, options: Precondition.Options) {
     super(context, { ...options, name: "OwnerOnly" });

@@ -10,6 +10,7 @@ declare module "@sapphire/plugin-scheduled-tasks" {
   }
 }
 
+/** Sends a queued reminder. Drops it if the channel is gone. */
 export class ReminderTask extends ScheduledTask<"reminder"> {
   public constructor(context: ScheduledTask.LoaderContext, options: ScheduledTask.Options) {
     super(context, { ...options, name: "reminder" });

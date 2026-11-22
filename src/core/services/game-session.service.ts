@@ -16,6 +16,10 @@ import type { GameKind } from "@shared/types/game-kind.type.js";
 import type { DbExecutor } from "@shared/types/db-executor.type.js";
 import type { GameSession } from "@shared/types/game-session.type.js";
 
+// Games that hold points. openGameSession takes the challenger's stake, stakeChallenged takes the other
+// player's, and settleGameSession pays out and closes. refundGameSession returns every stake.
+// recoverOpenGameSessions refunds whatever a previous process left open.
+
 async function credit(guildId: string, userId: string, points: number, executor: DbExecutor): Promise<void> {
   if (points <= 0) {
     return;
@@ -26,6 +30,7 @@ async function credit(guildId: string, userId: string, points: number, executor:
   }
 }
 
+/** Takes the challenger's stake and opens the session. Returns undefined if they cannot cover it. */
 export async function openGameSession(input: {
   guildId: string;
   kind: GameKind;
@@ -60,6 +65,7 @@ export async function openGameSession(input: {
   });
 }
 
+/** Takes the challenged player's stake, once. False if the session is closed, already staked, or they cannot pay. */
 export async function stakeChallenged(sessionId: number, stake: number): Promise<boolean> {
   return db.transaction(async (tx) => {
     const session = await findGameSessionForUpdate(sessionId, tx);
@@ -85,10 +91,12 @@ export async function stakeChallenged(sessionId: number, stake: number): Promise
   });
 }
 
+/** Remembers the game's message so boot recovery can close it. */
 export async function attachGameSessionMessage(sessionId: number, channelId: string, messageId: string): Promise<void> {
   await setGameSessionMessage(sessionId, channelId, messageId);
 }
 
+/** Closes the session and credits each user their payout. Throws if it was already closed. */
 export async function settleGameSession(sessionId: number, payouts: Record<string, number>): Promise<GameSession> {
   return db.transaction(async (tx) => {
     const session = await completeGameSession(sessionId, new Date(), tx);
@@ -115,6 +123,7 @@ function refundPayouts(session: GameSession): Record<string, number> {
   return payouts;
 }
 
+/** Returns every stake taken. Does nothing (undefined) for a closed or missing session. */
 export async function refundGameSession(sessionId: number): Promise<GameSession | undefined> {
   const session = await findGameSession(sessionId);
 
@@ -125,6 +134,7 @@ export async function refundGameSession(sessionId: number): Promise<GameSession 
   return settleGameSession(sessionId, refundPayouts(session));
 }
 
+/** Refunds every open session. Runs on boot, when any open session belonged to the previous process. */
 export async function recoverOpenGameSessions(): Promise<GameSession[]> {
   const recovered: GameSession[] = [];
 

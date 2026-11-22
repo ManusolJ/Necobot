@@ -22,6 +22,7 @@ export async function findGameSession(id: number, executor: DbExecutor = db): Pr
   return row;
 }
 
+/** Locks the row until the transaction ends. Must run inside a transaction. */
 export async function findGameSessionForUpdate(id: number, executor: DbExecutor): Promise<GameSession | undefined> {
   const [row] = await executor.select().from(gameSessions).where(eq(gameSessions.id, id)).for("update");
 
@@ -61,6 +62,10 @@ export async function setGameSessionMessage(
   return row;
 }
 
+/**
+ * Closes the session if it is still open. Returns undefined when it was already closed; that is what stops a
+ * second payout. The other updates here also skip closed sessions.
+ */
 export async function completeGameSession(
   id: number,
   completedAt: Date,

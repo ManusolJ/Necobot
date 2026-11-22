@@ -26,6 +26,7 @@ export async function findGuildState(guildId: string, executor: DbExecutor = db)
   return row;
 }
 
+/** Returns undefined if the guild never ran setup (it has no guild_state row). */
 export async function incrementGuildMines(
   guildId: string,
   count: number,
@@ -40,6 +41,7 @@ export async function incrementGuildMines(
   return row;
 }
 
+/** Takes one mine if any is left. Returns undefined when none were. */
 export async function consumeGuildMine(guildId: string, executor: DbExecutor = db): Promise<GuildState | undefined> {
   const [row] = await executor
     .update(guildState)
@@ -50,6 +52,10 @@ export async function consumeGuildMine(guildId: string, executor: DbExecutor = d
   return row;
 }
 
+/**
+ * Inserts the settings, or updates only the fields in `updates`, and makes sure the guild_state row exists.
+ * With empty `updates` an existing row is left as it is and returned.
+ */
 export async function upsertGuildSettings(
   settings: GuildSettingsInsert,
   updates: Partial<GuildSettingsInsert>,
@@ -85,6 +91,7 @@ export async function upsertGuildChannel(
   return row;
 }
 
+/** Channels with this purpose in every guild. */
 export async function findChannelsByPurpose(
   purpose: ChannelPurpose,
   executor: DbExecutor = db,

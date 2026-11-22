@@ -25,6 +25,13 @@ import type { GuildUser } from "@shared/types/guild-user.type.js";
 
 import { nowInBotZone } from "@shared/utils/calendar.util.js";
 
+// Point functions:
+// - grantPointsToUser: a reward from the bot; counts as historical points.
+// - sumPointsToUser: a plain credit (refunds, payouts); not counted.
+// - subtractPointsFromUser: takes points only if the balance covers them.
+// - recordX: applies a feature's points and bumps its counter on /profile.
+// Functions that return a member throw GuildUserPersistError when the write returned nothing.
+
 export async function getGuildUser(guildId: string, userId: string): Promise<GuildUser | undefined> {
   return findGuildUser(guildId, userId);
 }
@@ -83,6 +90,7 @@ export async function getUsersWithBirthday(keys: readonly Birthday[]): Promise<G
   return findGuildUsersByBirthday(keys);
 }
 
+/** True if this call paid this year's gift. */
 export async function claimBirthdayGift(
   guildId: string,
   userId: string,
@@ -92,10 +100,12 @@ export async function claimBirthdayGift(
   return (await claimGuildUserBirthdayGift(guildId, userId, year, points)) !== undefined;
 }
 
+/** True if this call claimed this year's warning. */
 export async function claimBirthdayWarning(guildId: string, userId: string, year: number): Promise<boolean> {
   return (await claimGuildUserBirthdayWarning(guildId, userId, year)) !== undefined;
 }
 
+/** Takes the penalty, which may leave the balance negative, and counts the mine. */
 export async function recordMineHit(guildId: string, userId: string, pointPenalty: number): Promise<GuildUser> {
   const result = await applyGuildUserDelta({
     guildId,
@@ -123,16 +133,22 @@ export async function recordBeg(guildId: string, userId: string, pointsEarned: n
   return result;
 }
 
+/** Midnight in BOT_TIMEZONE. Daily cooldowns reset then. */
 function startOfToday(): Date {
   return nowInBotZone().startOf("day").toJSDate();
 }
 
+/**
+ * Uses today's /monster-time attempt. Returns the previous stamp for releaseDailyDrink, or undefined if
+ * today was already used.
+ */
 export async function claimDailyDrink(guildId: string, userId: string): Promise<{ previous: Date | null } | undefined> {
   const previous = (await findGuildUser(guildId, userId))?.lastDrinkedAt ?? null;
 
   return (await claimGuildUserDailyDrink(guildId, userId, startOfToday())) ? { previous } : undefined;
 }
 
+/** Hands today's attempt back by restoring the previous stamp. */
 export async function releaseDailyDrink(guildId: string, userId: string, previous: Date | null): Promise<void> {
   await setGuildUserLastDrinkedAt(guildId, userId, previous);
 }
@@ -192,6 +208,10 @@ export async function subtractPointsFromUser(
   return deductGuildUserPoints(guildId, userId, points);
 }
 
+/**
+ * Moves points between members in one transaction. Returns the sender's row, or undefined if they cannot cover it.
+ * The receiver's historical points do not change.
+ */
 export async function transferPoints(
   guildId: string,
   fromId: string,
@@ -241,6 +261,7 @@ export async function grantPointsToUser(guildId: string, userId: string, points:
   return result;
 }
 
+/** Takes floor(points × percent). Returns undefined when there is nothing to take. */
 export async function confiscatePointsPercent(
   guildId: string,
   userId: string,

@@ -24,6 +24,7 @@ import { getVoiceConnection } from "@discordjs/voice";
 
 const speakingGuilds = new Set<string>();
 
+/** /speak, pays SPEAK_COST to play a clip in the caller's voice channel. Refunds if the bot cannot join or play. */
 export class SpeakCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {

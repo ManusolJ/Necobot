@@ -14,6 +14,7 @@ function hasBotTarget(options: readonly CommandInteractionOption[]): boolean {
   return options.some((option) => option.user?.bot === true || hasBotTarget(option.options ?? []));
 }
 
+/** Rejects the command if any user option, including in subcommands, is a bot. */
 export class NotABotPrecondition extends Precondition {
   public constructor(context: Precondition.LoaderContext, options: Precondition.Options) {
     super(context, { ...options, name: "NotABot" });

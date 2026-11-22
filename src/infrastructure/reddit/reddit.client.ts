@@ -80,6 +80,10 @@ async function requestListing(
   }
 }
 
+/**
+ * Top posts of a subreddit, without stickied ones. Retries once with a new token after a 401.
+ * If Reddit fails, returns the last good listing for up to REDDIT_CACHE_TTL_MS, otherwise undefined.
+ */
 export async function fetchTopPosts(
   subreddit: string,
   timeframe: RedditTimeframe,
@@ -109,6 +113,7 @@ export async function fetchTopPosts(
   return undefined;
 }
 
+/** Forgets the cached listings. Only used by tests. */
 export function clearPostCache(): void {
   lastGoodListings.clear();
 }

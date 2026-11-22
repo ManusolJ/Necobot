@@ -8,6 +8,7 @@ import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework"
 import { MessageFlags } from "discord.js";
 import { Command } from "@sapphire/framework";
 
+/** /gift, gives points to another member. It does not count as their historical points. */
 export class GiftCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {

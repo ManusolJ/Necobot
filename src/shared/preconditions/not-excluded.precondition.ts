@@ -12,6 +12,7 @@ declare module "@sapphire/framework" {
   }
 }
 
+/** Rejects callers an admin excluded. Excluded targets are checked by each command. */
 export class NotExcludedPrecondition extends Precondition {
   public constructor(context: Precondition.LoaderContext, options: Precondition.Options) {
     super(context, { ...options, name: "NotExcluded" });

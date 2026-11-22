@@ -14,6 +14,7 @@ transformersEnv.cacheDir = MODEL_CACHE_PATH;
 
 let classifierPromise: Promise<ImageClassifier> | undefined;
 
+/** Loads the CLIP model once and shares the promise. Callers clear it after a failure so the next call retries. */
 function loadClassifier(): Promise<ImageClassifier> {
   classifierPromise ??= pipeline("zero-shot-image-classification", VISION_MODEL_NAME, {
     cache_dir: MODEL_CACHE_PATH,
@@ -22,6 +23,7 @@ function loadClassifier(): Promise<ImageClassifier> {
   return classifierPromise;
 }
 
+/** Loads the model at startup so the first scan is not slow. Never throws. */
 export async function warmUpImageClassifier(): Promise<void> {
   try {
     await loadClassifier();
@@ -32,6 +34,7 @@ export async function warmUpImageClassifier(): Promise<void> {
   }
 }
 
+/** Scores the image against each label. Returns undefined if the model or the image fails. */
 export async function classifyImage(image: Blob, labels: readonly string[]): Promise<LabelScore[] | undefined> {
   let classifier: ImageClassifier;
 

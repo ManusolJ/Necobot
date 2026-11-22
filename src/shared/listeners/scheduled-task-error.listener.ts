@@ -6,6 +6,7 @@ import type { ScheduledTask } from "@sapphire/plugin-scheduled-tasks";
 import { Listener } from "@sapphire/framework";
 import { ScheduledTaskEvents } from "@sapphire/plugin-scheduled-tasks";
 
+/** Logs failed scheduled tasks. Retries are BullMQ's job (see each task's customJobOptions). */
 export class ScheduledTaskErrorListener extends Listener<typeof ScheduledTaskEvents.ScheduledTaskError> {
   public constructor(context: Listener.LoaderContext, options: Listener.Options) {
     super(context, { ...options, event: ScheduledTaskEvents.ScheduledTaskError });

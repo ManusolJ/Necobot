@@ -1,3 +1,4 @@
+/** User-facing message for each AppError and precondition code. Unknown codes get FALLBACK_MESSAGE. */
 const USER_MESSAGES: Record<string, string> = {
   guild_member_not_found: "No encontré tu/este usuario en el servidor.",
   target_excluded: "Este usuario esta excluido de las actividades del bot.",

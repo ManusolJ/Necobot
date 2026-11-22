@@ -26,6 +26,7 @@ function randomQualityOfService(): string {
   return (Math.floor(Math.random() * 99_000 + 1_000) / 1_000).toFixed(3);
 }
 
+/** Headers Reddit's Android app sends with every request. */
 export function buildAndroidHeaders(session: Omit<RedditSession, "accessToken" | "expiresAt">): Record<string, string> {
   const headers: Record<string, string> = {
     "User-Agent": session.userAgent,
@@ -48,6 +49,7 @@ export function buildAndroidHeaders(session: Omit<RedditSession, "accessToken" |
   return headers;
 }
 
+/** Requests a logged-out token the way Reddit's Android app does, with a random device id and app version. */
 async function mintSession(): Promise<RedditSession | undefined> {
   const deviceId = randomUUID();
   const appVersion = pickRandom(ANDROID_APP_VERSIONS);
@@ -99,6 +101,7 @@ async function mintSession(): Promise<RedditSession | undefined> {
   }
 }
 
+/** Returns the cached token, minting a new one when it is missing or about to expire. Undefined if minting fails. */
 export async function getSession(): Promise<RedditSession | undefined> {
   if (cachedSession && Date.now() < cachedSession.expiresAt) {
     return cachedSession;
@@ -108,6 +111,7 @@ export async function getSession(): Promise<RedditSession | undefined> {
   return cachedSession;
 }
 
+/** Drops the cached token, e.g. after a 401. */
 export function invalidateSession(): void {
   cachedSession = undefined;
 }

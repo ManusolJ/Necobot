@@ -26,6 +26,7 @@ export async function getGuildState(guildId: string): Promise<GuildState | undef
   return findGuildState(guildId);
 }
 
+/** Saves /settings and marks the guild configured. Fields left undefined keep their stored value. */
 export async function completeGuildSetup(input: GuildSettingsInsert): Promise<GuildSettings> {
   const updates: Partial<GuildSettingsInsert> = {};
 
@@ -56,6 +57,7 @@ export async function registerGuildChannel(input: GuildChannelInsert): Promise<G
   return result;
 }
 
+/** Throws if the guild never ran setup. */
 export async function armMines(guildId: string, count: number): Promise<GuildState> {
   const result = await incrementGuildMines(guildId, count);
 
@@ -66,14 +68,17 @@ export async function armMines(guildId: string, count: number): Promise<GuildSta
   return result;
 }
 
+/** True if a mine was taken; false when none were left (another message may have taken the last one). */
 export async function tryConsumeMine(guildId: string): Promise<boolean> {
   return (await consumeGuildMine(guildId)) !== undefined;
 }
 
+/** Puts a mine back after a failed detonation. */
 export async function restoreMine(guildId: string): Promise<void> {
   await incrementGuildMines(guildId, 1);
 }
 
+/** Channels with this purpose in every guild. */
 export async function getChannelsByPurpose(purpose: ChannelPurpose): Promise<GuildChannel[]> {
   return findChannelsByPurpose(purpose);
 }

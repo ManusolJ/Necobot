@@ -97,6 +97,11 @@ function fromSummary(summary: WorkSummary, request: BookRequest): BookDetails {
   };
 }
 
+/**
+ * Google Books first: picks the best matching work and an edition with a synopsis in the user's language.
+ * Without one, the synopsis comes from Wikipedia, then from any related edition.
+ * If Google Books is unavailable, only Wikipedia is tried.
+ */
 export async function findBook(request: BookRequest): Promise<BookLookup> {
   const volumes = await searchVolumes([request.title, request.author].filter(Boolean).join(" "));
 

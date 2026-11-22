@@ -72,6 +72,10 @@ function toVolume(item: GoogleBooksVolume): BookVolume | undefined {
 }
 
 // TODO: Find better fix for Google's horrible API
+/**
+ * Retries 5xx responses and network errors with a growing delay. A timeout stops at once.
+ * 4xx responses are returned to the caller unchanged.
+ */
 async function fetchWithRetry(url: string, query: string): Promise<Response | undefined> {
   for (let attempt = 1; attempt <= GOOGLE_BOOKS_ATTEMPTS; attempt++) {
     if (attempt > 1) {
@@ -101,6 +105,7 @@ async function fetchWithRetry(url: string, query: string): Promise<Response | un
   return undefined;
 }
 
+/** Searches Google Books. Returns undefined when the API is unavailable and [] when nothing matched. */
 export async function searchVolumes(query: string): Promise<BookVolume[] | undefined> {
   const params = new URLSearchParams({
     q: query,

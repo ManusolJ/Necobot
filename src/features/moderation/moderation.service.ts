@@ -29,6 +29,7 @@ export function formatArchivedMessage(message: ArchivedMessage): string {
   return [`${timestamp} **${message.authorTag}**: ${body}`, ...files].join("\n");
 }
 
+/** Packs lines into messages of at most `limit` characters. A single longer line is truncated. */
 export function chunkArchiveLines(lines: readonly string[], limit = DISCORD_MAX_MESSAGE_LENGTH): string[] {
   const chunks: string[] = [];
   let current = "";

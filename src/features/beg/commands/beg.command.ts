@@ -22,6 +22,10 @@ import { Command } from "@sapphire/framework";
 
 const NO_REWARD = 0;
 
+/**
+ * /beg, once a day. Pays with BEG_FIRST_PASS_CHANCE; members with the guild's special role get a second
+ * roll at BEG_RETRY_PASS_CHANCE. A failed beg still counts on /profile.
+ */
 export class BegCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {

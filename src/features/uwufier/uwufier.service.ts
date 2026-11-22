@@ -15,6 +15,10 @@ const uwuifier = new Uwuifier({
   exclamations: UWUFY_EXCLAMATIONS_CHANCE,
 });
 
+/**
+ * Splits text into parts the uwufier must not touch (code, links, mentions, custom emoji, timestamps)
+ * and parts it may rewrite.
+ */
 export function splitPreserved(text: string): Segment[] {
   let cursor = 0;
   const segments: Segment[] = [];
@@ -53,6 +57,7 @@ function uwuifyProse(text: string): string {
   return body.length === 0 ? text : `${leading}${uwuifier.uwuifySentence(body)}${trailing}`;
 }
 
+/** Uwufies the text, leaving preserved parts untouched. Undefined when there is no prose to rewrite. */
 export function uwuifyText(text: string): string | undefined {
   const segments = splitPreserved(text);
 

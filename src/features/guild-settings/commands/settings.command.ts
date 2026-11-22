@@ -11,6 +11,10 @@ import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework"
 import { Command } from "@sapphire/framework";
 import { ChannelType, MessageFlags, PermissionFlagsBits } from "discord.js";
 
+/**
+ * /settings, configures the guild: main channel (required) and special role. Running it again keeps a role
+ * that is not given.
+ */
 export class SettingsCommand extends Command {
   public override registerApplicationCommands(registry: ApplicationCommandRegistry): Awaitable<void> {
     registry.registerChatInputCommand((builder) =>

@@ -16,6 +16,7 @@ const TARGET_OPTIONS = [
   { name: "user3", description: "Otro usuario más a castigar", required: false },
 ] as const;
 
+/** /punish, confiscates PUNISH_PERCENT of each target's points. */
 export class PunishCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {

@@ -46,8 +46,13 @@ const readNumber = (name: string): number | undefined => {
   return value === undefined ? undefined : Number(value);
 };
 
+/** Strips trailing slashes so paths can be appended as `${url}/path`. */
 const readUrl = (name: string): string | undefined => read(name)?.replace(/\/+$/u, "");
 
+/**
+ * Reads and validates the environment once at startup. Empty variables count as unset.
+ * On an invalid value it prints the problem and exits.
+ */
 function loadEnvironment(): ReturnType<typeof ENVIRONMENT_SCHEMA.parse> {
   try {
     return ENVIRONMENT_SCHEMA.parse({

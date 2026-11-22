@@ -17,6 +17,8 @@ export const REDDIT_TIMEOUT_MS = 10_000;
 
 export const REDDIT_ERROR_BODY_LOG_LIMIT = 500;
 
+/** The token is renewed this long before it expires. */
 export const REDDIT_TOKEN_LEEWAY_MS = 120_000;
 
+/** How long the last good listing may be reused while Reddit fails. */
 export const REDDIT_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1_000;

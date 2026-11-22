@@ -15,6 +15,7 @@ const PROMPT_TO_TAG = new Map<string, VisionTagId>(
 
 const CANDIDATE_LABELS: readonly string[] = [...PROMPT_TO_TAG.keys(), ...VISION_DISTRACTOR_PROMPTS];
 
+/** Adds up the scores of each tag's prompts and keeps the best tag if it reaches its minConfidence. */
 export function resolveVisionTag(scores: readonly LabelScore[]): VisionResult {
   const totals = new Map<VisionTagId, number>();
 
@@ -41,6 +42,7 @@ export function resolveVisionTag(scores: readonly LabelScore[]): VisionResult {
   return { status: "tagged", tagId, confidence };
 }
 
+/** "unavailable" means the classifier failed; "unknown" means it ran and recognised nothing. */
 export async function analyzeImage(image: Blob): Promise<VisionResult> {
   const scores = await classifyImage(image, CANDIDATE_LABELS);
 

@@ -20,6 +20,7 @@ function isReminderUnit(value: string): value is ReminderUnit {
   return value in UNIT_MS;
 }
 
+/** /reminder, queues a one-off BullMQ job that mentions the user in this channel later. Survives restarts. */
 export class ReminderCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {

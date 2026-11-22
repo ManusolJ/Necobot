@@ -10,19 +10,26 @@ export const EMBED_TITLE_MAX_LENGTH = 256;
 
 export const EMBED_FIELD_MAX_LENGTH = 1_024;
 
+/** Share of the query's words that must appear in a volume's title. */
 export const BOOK_MIN_TITLE_COVERAGE = 0.5;
 
+/** Words at least this long also match by prefix (singular and plural). */
 export const BOOK_FUZZY_TOKEN_MIN_LENGTH = 4;
 
+/** Shorter author tokens, such as initials, are ignored when comparing authors. */
 export const BOOK_AUTHOR_TOKEN_MIN_LENGTH = 3;
 
+/** Box sets, study guides and summaries, which are skipped unless the query asks for one. */
 export const BOOK_DERIVATIVE_PATTERN =
   /\b(?:pack|estuche|box(?:ed)? set|trilogia|trilogy|guia de (?:lectura|estudio)|study guide|resumen|summary|analisis|analysis|sparknotes|cliffsnotes|descodificado|decoded)\b/u;
 
+/** Shorter descriptions are used only when nothing longer exists. */
 export const BOOK_MIN_SYNOPSIS_LENGTH = 200;
 
+/** Stopwords needed to guess the language of a whole description. */
 export const BOOK_MIN_LANGUAGE_HITS = 3;
 
+/** Stopwords needed to guess the language of a single sentence. */
 export const BOOK_MIN_SENTENCE_LANGUAGE_HITS = 2;
 
 export const BOOK_LANGUAGE_STOPWORDS: Readonly<Record<string, ReadonlySet<string>>> = {

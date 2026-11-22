@@ -24,6 +24,7 @@ pool.on("error", (error) => {
   logger.warn({ err: error }, "Idle database connection lost");
 });
 
+/** Shared Drizzle client. Repositories use it by default; pass a transaction instead to join one. */
 export const db = drizzle({ client: pool, schema });
 
 export async function closeDatabase(): Promise<void> {

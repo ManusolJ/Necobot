@@ -11,6 +11,7 @@ import { DUEL_RECOVERED } from "../duel.messages.js";
 import { EmbedBuilder } from "discord.js";
 import { Events, Listener } from "@sapphire/framework";
 
+/** On boot, refunds the games the previous process left open and closes their messages. */
 export class GameRecoveryListener extends Listener<typeof Events.ClientReady> {
   public constructor(context: Listener.LoaderContext, options: Listener.Options) {
     super(context, { ...options, event: Events.ClientReady, once: true });

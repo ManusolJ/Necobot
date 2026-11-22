@@ -18,6 +18,10 @@ import type { Message, TextChannel, Webhook } from "discord.js";
 import { ChannelType } from "discord.js";
 import { Events, Listener } from "@sapphire/framework";
 
+/**
+ * Rewrites an uwufied member's messages: reposts the uwufied text through a webhook with their name and avatar,
+ * then deletes the original. Each rewrite uses one of their remaining messages; a failed one gives it back.
+ */
 export class TransformMessageListener extends Listener<typeof Events.MessageCreate> {
   private readonly webhooks = new WeakMap<TextChannel, Webhook>();
 

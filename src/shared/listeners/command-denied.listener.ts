@@ -7,6 +7,7 @@ import type { ChatInputCommandDeniedPayload, UserError } from "@sapphire/framewo
 import { MessageFlags } from "discord.js";
 import { Events, Listener } from "@sapphire/framework";
 
+/** Shows the failed precondition's message to the user, privately. */
 export class CommandDeniedListener extends Listener<typeof Events.ChatInputCommandDenied> {
   public constructor(context: Listener.LoaderContext, options: Listener.Options) {
     super(context, { ...options, event: Events.ChatInputCommandDenied });

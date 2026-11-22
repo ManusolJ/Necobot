@@ -5,6 +5,10 @@ import type { ChannelConversation } from "@shared/types/channel-conversation.typ
 
 import { AI_HISTORY_TTL_MS, AI_HISTORY_MAX_MESSAGES } from "./conversation.constants.js";
 
+/**
+ * Chat memory per channel, in this process only: the last AI_HISTORY_MAX_MESSAGES messages,
+ * dropped after AI_HISTORY_TTL_MS without activity.
+ */
 const conversations = new Map<string, ChannelConversation>();
 
 function pruneExpired(now: number): void {
@@ -15,6 +19,7 @@ function pruneExpired(now: number): void {
   }
 }
 
+/** Returns undefined when the model fails. The exchange is only saved to memory on success. */
 export async function generateChatReply(
   channelId: string,
   authorName: string,

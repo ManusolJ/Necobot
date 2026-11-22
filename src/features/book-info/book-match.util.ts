@@ -40,6 +40,7 @@ function tokenize(text: string): string[] {
   return normalized ? normalized.split(" ") : [];
 }
 
+/** Drops bracketed notes, and anything after " / " or " | ", from a title. */
 export function stripEditionNotes(title: string): string {
   const stripped = title.replace(/\(.*?\)|\[.*?\]/gu, " ").split(/\s[/|]\s/u)[0] ?? title;
   return stripped.replace(/\s+/gu, " ").trim() || title.trim();
@@ -97,6 +98,7 @@ function compareRanked(a: RankedVolume, b: RankedVolume): number {
   );
 }
 
+/** Guesses the language from stopword counts. Undefined when unsure or tied. */
 export function detectLanguage(text: string, minHits: number = BOOK_MIN_LANGUAGE_HITS): string | undefined {
   const tokens = tokenize(text);
   const scores = Object.entries(BOOK_LANGUAGE_STOPWORDS)
@@ -116,6 +118,7 @@ function sentencesOf(text: string): string[] {
   return text.match(/[^.!?…]+(?:[.!?…]+["'»”)\]]*|$)\s*/gu) ?? [text];
 }
 
+/** Language of the opening sentences. */
 export function detectSynopsisLanguage(description: string): string | undefined {
   let opening = "";
 
@@ -131,6 +134,7 @@ export function detectSynopsisLanguage(description: string): string | undefined 
   return undefined;
 }
 
+/** Keeps the text up to where it switches to another language. Some descriptions repeat in a second language. */
 export function trimToLanguage(text: string, language: string): string {
   let kept = "";
   let pending = "";
@@ -154,6 +158,7 @@ export function trimToLanguage(text: string, language: string): string {
   return (kept + pending).trim() || text;
 }
 
+/** Prefers long descriptions, then volumes whose title carries no edition notes. */
 export function preferredDescription(volumes: BookVolume[]): { volume: BookVolume; description: string } | undefined {
   const isStandard = (volume: BookVolume): boolean => stripEditionNotes(volume.title) === volume.title.trim();
   const isSubstantial = (description: string): boolean => description.length >= BOOK_MIN_SYNOPSIS_LENGTH;
@@ -176,6 +181,11 @@ function hasSynopsisIn(volume: BookVolume, language: string): boolean {
   return detected === undefined || detected === language;
 }
 
+/**
+ * Picks the work the user means: ranks by author match, share of title words matched, exact title, then how
+ * many editions share it. Study guides and box sets are skipped unless the query asks for one.
+ * Returns the work, its related editions, and one with a synopsis in the requested language, if any.
+ */
 export function pickEdition(volumes: BookVolume[], request: BookRequest): EditionPick | undefined {
   const wantsDerivative = BOOK_DERIVATIVE_PATTERN.test(normalizeText(request.title));
   const isDerivative = (volume: BookVolume): boolean =>

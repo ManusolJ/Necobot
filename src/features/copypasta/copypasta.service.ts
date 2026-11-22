@@ -8,10 +8,15 @@ import { COPYPASTA_MIN_LENGTH, COPYPASTA_MAX_LENGTH, COPYPASTA_MEMORY_DAYS } fro
 
 const DAY_MS = 24 * 60 * 60 * 1_000;
 
+/** Removes Reddit superscript markup: ^(...). */
 function cleanBody(selftext: string): string {
   return selftext.replace(/\^\(.*?\)\s?/gu, "").trim();
 }
 
+/**
+ * Random post at least COPYPASTA_MIN_LENGTH long and not posted in the last COPYPASTA_MEMORY_DAYS.
+ * Prefers posts up to COPYPASTA_MAX_LENGTH, which fit in one message.
+ */
 export async function pickCopypasta(posts: RedditPost[]): Promise<RedditPost | undefined> {
   const recentPostIds = new Set(await getPostedCopypastaIds(new Date(Date.now() - COPYPASTA_MEMORY_DAYS * DAY_MS)));
 
@@ -25,6 +30,7 @@ export async function pickCopypasta(posts: RedditPost[]): Promise<RedditPost | u
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
+/** Bold title and body, cut to fit one Discord message. */
 export function formatCopypasta(post: RedditPost): string {
   const header = `**${post.title}**\n\n`;
   const room = DISCORD_MAX_MESSAGE_LENGTH - header.length;

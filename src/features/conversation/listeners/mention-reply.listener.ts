@@ -33,6 +33,7 @@ function mentionPattern(botId: string): RegExp {
   return pattern;
 }
 
+/** Removes model control tokens such as <|im_start|> that a user could type to break the prompt. */
 function sanitize(value: string): string {
   return value.replaceAll(CONTROL_TOKEN_PATTERN, "").trim();
 }
@@ -45,6 +46,10 @@ function pruneExpiredCooldowns(now: number): void {
   }
 }
 
+/**
+ * Answers mentions of the bot in character. One request per user every AI_USER_COOLDOWN_MS; one at a time
+ * per channel and AI_MAX_IN_FLIGHT overall, otherwise it sends the busy reply.
+ */
 export class MentionReplyListener extends Listener<typeof Events.MessageCreate> {
   public constructor(context: Listener.LoaderContext, options: Listener.Options) {
     super(context, { ...options, event: Events.MessageCreate });

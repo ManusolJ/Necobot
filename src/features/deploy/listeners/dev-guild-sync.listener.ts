@@ -5,6 +5,7 @@ import { syncGlobalsToGuild } from "../deploy.service.js";
 
 import { Events, Listener } from "@sapphire/framework";
 
+/** After registration, mirrors the global commands into DISCORD_DEV_GUILD_ID so changes show up there at once. */
 export class DevGuildSyncListener extends Listener<typeof Events.ApplicationCommandRegistriesRegistered> {
   public constructor(context: Listener.LoaderContext, options: Listener.Options) {
     super(context, { ...options, event: Events.ApplicationCommandRegistriesRegistered, once: true });

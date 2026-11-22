@@ -27,6 +27,7 @@ export async function fetchGuildCommands(
   return result as RESTGetAPIApplicationCommandsResult;
 }
 
+/** Overwrites the guild's commands with copies of the global ones. */
 export async function syncGlobalsToGuild(client: Client, guildId: string): Promise<string[]> {
   const global = await fetchGlobalCommands(client);
 

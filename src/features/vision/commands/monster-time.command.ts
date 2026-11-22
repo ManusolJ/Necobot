@@ -21,6 +21,10 @@ import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework"
 import { Command } from "@sapphire/framework";
 import { AttachmentBuilder, MessageFlags } from "discord.js";
 
+/**
+ * /monster-time, once a day: show a Monster can. On Fridays it pays; on other days it costs the same range.
+ * If the picture is not a Monster or the scan fails, the day's attempt is handed back.
+ */
 export class MonsterTimeCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {

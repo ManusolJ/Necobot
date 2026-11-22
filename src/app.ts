@@ -47,6 +47,7 @@ const client = new SapphireClient({
 
 let shuttingDown = false;
 
+/** Closes the Discord client, then the database pool. Runs once even if both signals arrive. */
 async function shutdown(signal: string): Promise<void> {
   if (shuttingDown) {
     return;

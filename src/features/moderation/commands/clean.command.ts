@@ -65,6 +65,11 @@ const THREAD_DATE_FORMAT = "dd/MM/yyyy HH:mm";
 
 type CleanResult = { deleted: number; skipped: number; thread?: ThreadChannel };
 
+/**
+ * /clean, bulk-deletes the last N messages of a channel, or N from a given message onwards.
+ * With an archive channel set, copies them to a new thread there first and skips the confirmation;
+ * without one, asks the moderator to confirm. Messages older than 14 days cannot be bulk-deleted and are skipped.
+ */
 export class CleanCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {

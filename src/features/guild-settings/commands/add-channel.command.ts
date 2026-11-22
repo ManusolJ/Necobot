@@ -13,6 +13,7 @@ import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework"
 import { Command } from "@sapphire/framework";
 import { ChannelType, MessageFlags, PermissionFlagsBits } from "discord.js";
 
+/** /add-channel, registers a channel for a purpose, replacing the previous one for that purpose. */
 export class AddChannelCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {

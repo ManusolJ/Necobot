@@ -17,6 +17,10 @@ import type { Message } from "discord.js";
 import { PermissionFlagsBits } from "discord.js";
 import { Events, Listener } from "@sapphire/framework";
 
+/**
+ * Each main-channel message has MINE_TRIGGER_CHANCE to set off one armed mine. The author is timed out, or pays
+ * MINE_ADMIN_PENALTY if the bot cannot time them out. Excluded members are never hit.
+ */
 export class MinefieldTriggerListener extends Listener<typeof Events.MessageCreate> {
   public constructor(context: Listener.LoaderContext, options: Listener.Options) {
     super(context, { ...options, event: Events.MessageCreate });

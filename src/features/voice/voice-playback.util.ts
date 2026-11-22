@@ -15,6 +15,10 @@ import {
 const JOIN_TIMEOUT_MS = 10_000;
 const PLAY_START_TIMEOUT_MS = 10_000;
 
+/**
+ * Joins the channel and starts the clip. Resolves once playback has started; the connection is destroyed
+ * when the clip ends or fails.
+ */
 export async function playAudioInVoiceChannel(channel: VoiceBasedChannel, filePath: string): Promise<void> {
   const connection = joinVoiceChannel({
     channelId: channel.id,

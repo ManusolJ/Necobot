@@ -16,6 +16,7 @@ import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework"
 import { Command } from "@sapphire/framework";
 import { AttachmentBuilder, MessageFlags } from "discord.js";
 
+/** /slap, pays SLAP_COST to slap a member with a random image. Refunds if the slap cannot be sent. */
 export class SlapCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {

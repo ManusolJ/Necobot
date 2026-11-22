@@ -11,6 +11,12 @@ import { Command } from "@sapphire/framework";
 const GUILD_OPTION = "guild";
 const GUILD_OPTION_DESCRIPTION = "ID del servidor (por defecto, este)";
 
+/**
+ * Owner-only tools for slash command registration:
+ * - status: global and guild commands, and orphans (registered but with no code behind them).
+ * - sync: copies the global commands into a guild so they show up at once.
+ * - purge: deletes a guild's own commands, leaving the global ones.
+ */
 export class DeployCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {

@@ -18,4 +18,5 @@ export const WIKIDATA_WORK_CLASSES = [
   "Q21198342", // manga series
 ] as const;
 
+/** Checks the language code before it becomes part of the Wikipedia host name. */
 export const WIKIPEDIA_LANGUAGE_PATTERN = /^[a-z]{2,3}$/u;

@@ -1,3 +1,7 @@
+/**
+ * Base class for expected failures. `code` picks the user-facing message (see error-messages.util);
+ * `context` only goes to the logs.
+ */
 export class AppError extends Error {
   public readonly code: string;
   public readonly context: Record<string, unknown> | undefined;

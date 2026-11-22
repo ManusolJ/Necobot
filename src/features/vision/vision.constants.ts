@@ -43,6 +43,7 @@ export const VISION_TAGS: readonly VisionTag[] = [
   },
 ];
 
+/** Labels that belong to no tag. They take score away from the tags, so unrelated images come out as unknown. */
 export const VISION_DISTRACTOR_PROMPTS: readonly string[] = [
   "a photo of a person",
   "a selfie of a person",

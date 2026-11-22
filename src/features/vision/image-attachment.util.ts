@@ -5,6 +5,7 @@ import { VISION_IMAGE_MAX_BYTES, VISION_IMAGE_MIME_TYPES, VISION_DOWNLOAD_TIMEOU
 
 import type { Attachment } from "discord.js";
 
+/** Throws for anything but PNG, JPEG or WEBP, or for files over VISION_IMAGE_MAX_BYTES. */
 export function assertSupportedImage(attachment: Attachment): void {
   const contentType = attachment.contentType?.split(";")[0]?.trim() ?? "";
 
@@ -17,6 +18,7 @@ export function assertSupportedImage(attachment: Attachment): void {
   }
 }
 
+/** Undefined if the download fails. */
 export async function downloadImage(attachment: Attachment): Promise<Blob | undefined> {
   try {
     const response = await fetch(attachment.url, {

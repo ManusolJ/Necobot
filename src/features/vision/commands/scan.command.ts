@@ -15,6 +15,7 @@ import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework"
 import { Command } from "@sapphire/framework";
 import { AttachmentBuilder, type ChatInputCommandInteraction } from "discord.js";
 
+/** /scan, says what an image shows (see VISION_TAGS) and counts the scan on /profile. */
 export class ScanCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {

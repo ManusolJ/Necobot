@@ -9,6 +9,10 @@ import type { ChatInputCommandErrorPayload } from "@sapphire/framework";
 import { MessageFlags } from "discord.js";
 import { Events, Listener } from "@sapphire/framework";
 
+/**
+ * Catches every error a command throws. An AppError shows its own message and logs a warning;
+ * anything else shows the generic message and logs an error.
+ */
 export class CommandErrorListener extends Listener<typeof Events.ChatInputCommandError> {
   public constructor(context: Listener.LoaderContext, options: Listener.Options) {
     super(context, { ...options, event: Events.ChatInputCommandError });
