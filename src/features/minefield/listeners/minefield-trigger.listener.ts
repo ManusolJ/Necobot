@@ -31,6 +31,10 @@ export class MinefieldTriggerListener extends Listener<typeof Events.MessageCrea
       return;
     }
 
+    if (Math.random() >= MINE_TRIGGER_CHANCE) {
+      return;
+    }
+
     const state = await getGuildState(message.guildId);
     if (!state || state.activeMines <= 0) {
       return;
@@ -38,10 +42,6 @@ export class MinefieldTriggerListener extends Listener<typeof Events.MessageCrea
 
     const settings = await getGuildSettings(message.guildId);
     if (!settings?.mainChannelId || message.channelId !== settings.mainChannelId) {
-      return;
-    }
-
-    if (Math.random() >= MINE_TRIGGER_CHANCE) {
       return;
     }
 
