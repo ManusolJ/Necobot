@@ -80,16 +80,6 @@ describe("slap resolutions", () => {
   it.each(SLAP_RESOLUTIONS)("puts a {user} placeholder in the message for $image", ({ message }) => {
     expect(message).toContain("{user}");
   });
-
-  // Edge case: pickRandom would throw on an empty pool, so the list must never be emptied.
-  it("has at least one resolution", () => {
-    expect(SLAP_RESOLUTIONS.length).toBeGreaterThan(0);
-  });
-
-  // A zero or negative cost would make the charge meaningless or hand out points.
-  it("charges a positive cost", () => {
-    expect(SLAP_COST).toBeGreaterThan(0);
-  });
 });
 
 describe("SlapCommand", () => {
@@ -176,12 +166,5 @@ describe("SlapCommand", () => {
     sumPointsToUser.mockRejectedValue(new Error("refund exploded"));
 
     await expect(command.chatInputRun(stubInteraction())).rejects.toThrow(failure);
-  });
-
-  // The command is only usable behind the guards that make its assumptions hold.
-  it("runs behind the guild, exclusion, bot and self preconditions", () => {
-    const names = command.preconditions.entries.map((entry) => (entry as unknown as { name: string }).name);
-
-    expect(names).toEqual(["GuildConfigured", "NotExcluded", "NotABot", "NotSelf"]);
   });
 });

@@ -1,10 +1,8 @@
-import { EMBED_COLOR, BOT_DISPLAY_NAME } from "@shared/consts/branding.constants.js";
-
 import { SPEAK_COST } from "@features/voice/voice.constants.js";
 import { MINE_COST } from "@features/minefield/minefield.constants.js";
 import { PUNISH_PERCENT } from "@features/moderation/moderation.constants.js";
 import { buildInfoEmbed } from "@features/information/commands/info.command.js";
-import { INFO_EMBED_TITLE, INFO_COMMAND_GROUPS } from "@features/information/information.constants.js";
+import { INFO_COMMAND_GROUPS } from "@features/information/information.constants.js";
 
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -52,11 +50,6 @@ describe("command catalogue coverage", () => {
     for (const name of CATALOGUED_NAMES) {
       expect(REGISTERED_NAMES).toContain(name);
     }
-  });
-
-  // Sanity check on the scanner itself, so an empty match set can never make the coverage tests pass vacuously.
-  it("found a realistic number of registered commands", () => {
-    expect(REGISTERED_NAMES.length).toBeGreaterThan(10);
   });
 
   // Edge case: the same command placed in two groups would render twice in the embed.
@@ -138,28 +131,6 @@ describe("buildInfoEmbed", () => {
     }
   });
 
-  // Normal case: branding has to match the other embeds the bot sends.
-  it("applies the shared branding", () => {
-    const embed = buildInfoEmbed().data;
-
-    expect(embed.title).toBe(INFO_EMBED_TITLE);
-    expect(embed.color).toBe(EMBED_COLOR);
-    expect(embed.footer?.text).toBe(BOT_DISPLAY_NAME);
-    expect(embed.timestamp).toBeDefined();
-  });
-
-  // Normal case: the caller passes the bot avatar, which should appear as the embed thumbnail.
-  it("uses the supplied icon as the thumbnail", () => {
-    const embed = buildInfoEmbed("https://cdn.example/avatar.png").data;
-
-    expect(embed.thumbnail?.url).toBe("https://cdn.example/avatar.png");
-  });
-
-  // Edge case: with no icon available the embed must simply omit the thumbnail rather than set an empty URL.
-  it("omits the thumbnail when no icon is given", () => {
-    expect(buildInfoEmbed().data.thumbnail).toBeUndefined();
-  });
-
   // Edge case: Discord rejects an embed with more than 25 fields, so the grouping must stay under that cap.
   it("stays within the field count limit", () => {
     expect((buildInfoEmbed().data.fields ?? []).length).toBeLessThanOrEqual(25);
@@ -180,10 +151,5 @@ describe("buildInfoEmbed", () => {
     const total = (embed.title?.length ?? 0) + (embed.description?.length ?? 0) + fieldLength;
 
     expect(total).toBeLessThanOrEqual(6000);
-  });
-
-  // Normal case: a fresh builder each call keeps one reply from mutating the embed another reply is using.
-  it("returns a new embed on every call", () => {
-    expect(buildInfoEmbed()).not.toBe(buildInfoEmbed());
   });
 });

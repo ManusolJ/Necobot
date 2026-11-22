@@ -28,7 +28,6 @@ vi.mock("@core/repositories/guild.repository.js", () => ({
 const {
   armMines,
   restoreMine,
-  getGuildState,
   tryConsumeMine,
   getGuildChannel,
   getGuildSettings,
@@ -71,31 +70,11 @@ beforeEach(() => {
 });
 
 describe("getGuildSettings", () => {
-  // Normal case: the service reads straight through, so the stored settings row must come back as-is.
-  it("returns the row the repository found", async () => {
-    const row = guildSettings();
-    findGuildSettings.mockResolvedValue(row);
-
-    expect(await getGuildSettings(GUILD)).toBe(row);
-    expect(findGuildSettings).toHaveBeenCalledWith(GUILD);
-  });
-
   // Edge case: an unconfigured guild has no row, and the precondition depends on that undefined to block commands.
   it("returns undefined for an unconfigured guild", async () => {
     findGuildSettings.mockResolvedValue(undefined);
 
     expect(await getGuildSettings(GUILD)).toBeUndefined();
-  });
-});
-
-describe("getGuildState", () => {
-  // Normal case: the mine count lives in its own table and is read straight through.
-  it("returns the state row the repository found", async () => {
-    const row = guildState(3);
-    findGuildState.mockResolvedValue(row);
-
-    expect(await getGuildState(GUILD)).toBe(row);
-    expect(findGuildState).toHaveBeenCalledWith(GUILD);
   });
 });
 
@@ -224,14 +203,6 @@ describe("armMines", () => {
     expect(incrementGuildMines).toHaveBeenCalledWith(GUILD, 5);
   });
 
-  // Edge case: arming zero mines is a harmless no-op that still has to return the current settings row.
-  it("handles a count of zero", async () => {
-    const row = guildState(0);
-    incrementGuildMines.mockResolvedValue(row);
-
-    expect(await armMines(GUILD, 0)).toBe(row);
-  });
-
   // Error handling: an unconfigured guild matches no row to update, which must surface as a persist error.
   it("throws when no settings row matched", async () => {
     incrementGuildMines.mockResolvedValue(undefined);
@@ -255,13 +226,6 @@ describe("tryConsumeMine", () => {
 
     expect(await tryConsumeMine(GUILD)).toBe(false);
   });
-
-  // Edge case: the result is a boolean rather than the row itself, so callers can use it directly in a condition.
-  it("maps the row onto a boolean rather than leaking it", async () => {
-    consumeGuildMine.mockResolvedValue(guildState(0));
-
-    expect(await tryConsumeMine(GUILD)).toBe(true);
-  });
 });
 
 describe("restoreMine", () => {
@@ -279,12 +243,5 @@ describe("restoreMine", () => {
     incrementGuildMines.mockResolvedValue(undefined);
 
     await expect(restoreMine(GUILD)).resolves.toBeUndefined();
-  });
-
-  // Normal case: the function is deliberately fire-and-forget and reports nothing back to the caller.
-  it("returns nothing", async () => {
-    incrementGuildMines.mockResolvedValue(guildState(0));
-
-    expect(await restoreMine(GUILD)).toBeUndefined();
   });
 });

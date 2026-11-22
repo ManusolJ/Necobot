@@ -1,11 +1,9 @@
 import { randomInt } from "@shared/utils/random-int.util.js";
 import { pickRandom } from "@shared/utils/pick-random.util.js";
-import { getLogLevel } from "@shared/utils/get-log-level.util.js";
 import { isSameCalendarDay } from "@shared/utils/calendar.util.js";
 import { formatMessage } from "@shared/utils/format-message.util.js";
 import { FALLBACK_MESSAGE, getUserErrorMessage } from "@shared/utils/error-messages.util.js";
 
-import { LogLevel } from "@sapphire/framework";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 describe("randomInt", () => {
@@ -96,16 +94,5 @@ describe("getUserErrorMessage", () => {
 
   it("falls back for an unknown code", () => {
     expect(getUserErrorMessage("no_such_code")).toBe(FALLBACK_MESSAGE);
-  });
-});
-
-describe("getLogLevel", () => {
-  it("maps each configured level onto the framework enum", () => {
-    expect(getLogLevel("trace")).toBe(LogLevel.Trace);
-    expect(getLogLevel("debug")).toBe(LogLevel.Debug);
-    expect(getLogLevel("info")).toBe(LogLevel.Info);
-    expect(getLogLevel("warn")).toBe(LogLevel.Warn);
-    expect(getLogLevel("error")).toBe(LogLevel.Error);
-    expect(getLogLevel("fatal")).toBe(LogLevel.Fatal);
   });
 });

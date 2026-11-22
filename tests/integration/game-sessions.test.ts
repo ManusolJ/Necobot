@@ -103,6 +103,26 @@ describe("stakeChallenged", () => {
   it("refuses on a session that does not exist", async () => {
     expect(await stakeChallenged(9_999, STAKE)).toBe(false);
   });
+
+  // Regression: a second accept charged the challenged player again, and the row only remembers one stake,
+  // so the extra points were never refunded.
+  it("refuses to take the challenged player's stake twice", async () => {
+    const id = await open();
+    await stakeChallenged(id, STAKE);
+
+    expect(await stakeChallenged(id, STAKE)).toBe(false);
+    expect(await points(CHALLENGED)).toBe(75);
+  });
+
+  // The refund must always cover what was actually taken from the challenged player.
+  it("refunds everything taken when a doubly accepted session is cancelled", async () => {
+    const id = await open();
+    await stakeChallenged(id, STAKE);
+    await stakeChallenged(id, STAKE);
+    await refundGameSession(id);
+
+    expect(await points(CHALLENGED)).toBe(100);
+  });
 });
 
 describe("settleGameSession", () => {

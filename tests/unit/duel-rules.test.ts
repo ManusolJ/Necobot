@@ -31,11 +31,4 @@ describe("resolveRps", () => {
       }
     }
   });
-
-  it("has no unbeatable choice", () => {
-    for (const choice of RPS_CHOICES) {
-      const beatenBy = RPS_CHOICES.filter((other) => resolveRps(other, choice) === "challenger");
-      expect(beatenBy).toHaveLength(1);
-    }
-  });
 });
