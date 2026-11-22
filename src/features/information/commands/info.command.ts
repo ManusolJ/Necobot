@@ -6,7 +6,7 @@ import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework"
 import type { ChatInputCommandInteraction, InteractionReplyOptions } from "discord.js";
 
 import { Command } from "@sapphire/framework";
-import { EmbedBuilder, MessageFlags } from "discord.js";
+import { EmbedBuilder, MessageFlags, InteractionContextType } from "discord.js";
 
 /** The /info embed, built from INFO_COMMAND_GROUPS. A test fails when a command is missing from that list. */
 export function buildInfoEmbed(iconUrl?: string): EmbedBuilder {
@@ -31,6 +31,7 @@ export class InfoCommand extends Command {
     registry.registerChatInputCommand((builder) =>
       builder
         .setName("info")
+        .setContexts(InteractionContextType.Guild)
         .setDescription("Te enseño todo lo que sé hacer y para qué sirve cada comando")
         .addBooleanOption((option) =>
           option.setName("public").setDescription("Quieres que todo el mundo vea la lista?").setRequired(false),

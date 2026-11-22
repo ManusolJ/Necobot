@@ -9,17 +9,25 @@ import type { ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
 import { Command } from "@sapphire/framework";
-import { ChannelType, MessageFlags, PermissionFlagsBits } from "discord.js";
+import { ChannelType, MessageFlags, PermissionFlagsBits, InteractionContextType } from "discord.js";
 
 /**
  * /settings, configures the guild: main channel (required) and special role. Running it again keeps a role
  * that is not given.
  */
 export class SettingsCommand extends Command {
+  public constructor(context: Command.LoaderContext, options: Command.Options) {
+    super(context, {
+      ...options,
+      preconditions: ["AdminOnly"],
+    });
+  }
+
   public override registerApplicationCommands(registry: ApplicationCommandRegistry): Awaitable<void> {
     registry.registerChatInputCommand((builder) =>
       builder
         .setName("settings")
+        .setContexts(InteractionContextType.Guild)
         .setDescription("Configura el bot para este servidor.")
         .addChannelOption((option) =>
           option

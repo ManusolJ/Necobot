@@ -20,7 +20,10 @@ export class ReminderTask extends ScheduledTask<"reminder"> {
     const channel = await this.container.client.channels.fetch(payload.channelId).catch(() => null);
 
     if (!channel?.isSendable()) {
-      logger.warn({ payload }, "Reminder channel unavailable; dropping reminder");
+      logger.warn(
+        { channelId: payload.channelId, userId: payload.userId },
+        "Reminder channel unavailable; dropping reminder",
+      );
       return;
     }
 

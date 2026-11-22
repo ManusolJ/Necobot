@@ -3,7 +3,13 @@ import { logger } from "@infrastructure/config/logger.config.js";
 
 import type { ChatMessage } from "./chat-message.type.js";
 
-import { AI_MODEL_NAME, AI_KEEP_ALIVE, AI_MAX_REPLY_TOKENS, AI_GENERATION_TIMEOUT_MS } from "./ollama.constants.js";
+import {
+  AI_MODEL_NAME,
+  AI_KEEP_ALIVE,
+  AI_MAX_REPLY_TOKENS,
+  AI_ERROR_BODY_LOG_LIMIT,
+  AI_GENERATION_TIMEOUT_MS,
+} from "./ollama.constants.js";
 
 /**
  * Sends the conversation to the persona model and returns its reply without <think> blocks.
@@ -26,7 +32,8 @@ export async function requestChatCompletion(messages: ChatMessage[]): Promise<st
     });
 
     if (!response.ok) {
-      logger.error({ status: response.status, body: await response.text() }, "Ollama request failed");
+      const body = await response.text();
+      logger.error({ status: response.status, body: body.slice(0, AI_ERROR_BODY_LOG_LIMIT) }, "Ollama request failed");
       return undefined;
     }
 

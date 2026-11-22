@@ -12,7 +12,7 @@ import type { ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
 import { Command } from "@sapphire/framework";
-import { AttachmentBuilder, MessageFlags } from "discord.js";
+import { AttachmentBuilder, MessageFlags, InteractionContextType } from "discord.js";
 
 /** /slap, pays SLAP_COST to slap a member with a random image. Refunds if the slap cannot be sent. */
 export class SlapCommand extends Command {
@@ -27,6 +27,7 @@ export class SlapCommand extends Command {
     registry.registerChatInputCommand((builder) =>
       builder
         .setName("slap")
+        .setContexts(InteractionContextType.Guild)
         .setDescription("Dale un buen golpe a alguien en los inmecionables")
         .addUserOption((option) =>
           option.setName("user").setDescription("El usuario que quieres slapear").setRequired(true),

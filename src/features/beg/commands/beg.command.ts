@@ -17,8 +17,8 @@ import {
 import type { ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
-import { MessageFlags } from "discord.js";
 import { Command } from "@sapphire/framework";
+import { MessageFlags, InteractionContextType } from "discord.js";
 
 const NO_REWARD = 0;
 
@@ -36,7 +36,10 @@ export class BegCommand extends Command {
 
   public override registerApplicationCommands(registry: ApplicationCommandRegistry): Awaitable<void> {
     registry.registerChatInputCommand((builder) =>
-      builder.setName("beg").setDescription("Pideme puntos como el vagabundo que eres."),
+      builder
+        .setName("beg")
+        .setContexts(InteractionContextType.Guild)
+        .setDescription("Pideme puntos como el vagabundo que eres."),
     );
   }
 

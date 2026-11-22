@@ -8,7 +8,7 @@ import type { ChatInputCommandInteraction, User } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
 import { Command } from "@sapphire/framework";
-import { MessageFlags, PermissionFlagsBits } from "discord.js";
+import { MessageFlags, PermissionFlagsBits, InteractionContextType } from "discord.js";
 
 const TARGET_OPTIONS = [
   { name: "user", description: "El usuario a castigar", required: true },
@@ -21,7 +21,7 @@ export class PunishCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {
       ...options,
-      preconditions: ["GuildConfigured"],
+      preconditions: ["AdminOnly", "GuildConfigured"],
     });
   }
 
@@ -29,6 +29,7 @@ export class PunishCommand extends Command {
     registry.registerChatInputCommand((builder) => {
       builder
         .setName("punish")
+        .setContexts(InteractionContextType.Guild)
         .setDescription(`Confisca el ${PUNISH_PERCENT * 100}% de los puntos de los usuarios elegidos`)
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator);
 

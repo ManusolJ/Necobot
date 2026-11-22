@@ -4,6 +4,7 @@ import type { ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
 import { Command } from "@sapphire/framework";
+import { InteractionContextType } from "discord.js";
 
 const MIN_DICE = 1;
 const MAX_DICE = 20;
@@ -22,6 +23,7 @@ export class RollCommand extends Command {
     registry.registerChatInputCommand((builder) =>
       builder
         .setName("roll")
+        .setContexts(InteractionContextType.Guild)
         .setDescription("Tira un dado de tu eleccion")
         .addIntegerOption((option) =>
           option

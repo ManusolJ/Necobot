@@ -1,7 +1,13 @@
 import type { ChatMessage } from "@infrastructure/ai/chat-message.type.js";
 
+import { logger } from "@infrastructure/config/logger.config.js";
 import { requestChatCompletion } from "@infrastructure/ai/ollama.client.js";
-import { AI_MODEL_NAME, AI_KEEP_ALIVE, AI_MAX_REPLY_TOKENS } from "@infrastructure/ai/ollama.constants.js";
+import {
+  AI_MODEL_NAME,
+  AI_KEEP_ALIVE,
+  AI_MAX_REPLY_TOKENS,
+  AI_ERROR_BODY_LOG_LIMIT,
+} from "@infrastructure/ai/ollama.constants.js";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -25,6 +31,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("requestChatCompletion", () => {
@@ -131,6 +138,22 @@ describe("requestChatCompletion", () => {
     });
 
     expect(await requestChatCompletion(MESSAGES)).toBeUndefined();
+  });
+
+  // A misbehaving server could answer with a huge body; only the start of it goes to the logs.
+  it("logs only the start of an error body", async () => {
+    const error = vi.spyOn(logger, "error").mockImplementation(() => undefined);
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: () => Promise.resolve({}),
+      text: () => Promise.resolve("x".repeat(AI_ERROR_BODY_LOG_LIMIT * 4)),
+    });
+
+    await requestChatCompletion(MESSAGES);
+
+    const [payload] = error.mock.calls[0] as unknown as [{ body: string }];
+    expect(payload.body).toHaveLength(AI_ERROR_BODY_LOG_LIMIT);
   });
 
   // Error handling: an unreachable Ollama host must be caught rather than rejecting into the listener.

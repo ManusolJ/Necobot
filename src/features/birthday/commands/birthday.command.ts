@@ -10,8 +10,8 @@ import { BIRTHDAY_SAVED, BIRTHDAY_INVALID_DATE, BIRTHDAY_SAVED_LEAP_NOTE } from 
 import type { ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
-import { MessageFlags } from "discord.js";
 import { Command } from "@sapphire/framework";
+import { MessageFlags, InteractionContextType } from "discord.js";
 
 export class BirthdayCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -25,6 +25,7 @@ export class BirthdayCommand extends Command {
     registry.registerChatInputCommand((builder) =>
       builder
         .setName("birthday")
+        .setContexts(InteractionContextType.Guild)
         .setDescription("Dime tu cumpleaños para avisar a los demas y conseguir un regalito")
         .addStringOption((option) =>
           option.setName("date").setDescription("La fecha en este formato: 09/12 (DD/MM)").setRequired(true),

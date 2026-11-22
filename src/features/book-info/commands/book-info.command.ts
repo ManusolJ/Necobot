@@ -7,6 +7,7 @@ import type { ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
 import { Command } from "@sapphire/framework";
+import { InteractionContextType } from "discord.js";
 
 export class BookInfoCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -20,6 +21,7 @@ export class BookInfoCommand extends Command {
     registry.registerChatInputCommand((builder) =>
       builder
         .setName("book-info")
+        .setContexts(InteractionContextType.Guild)
         .setDescription("Busco un libro y te cuento de qué va, en tu idioma si puedo")
         .addStringOption((option) =>
           option

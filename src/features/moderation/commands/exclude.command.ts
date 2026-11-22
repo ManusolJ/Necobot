@@ -6,14 +6,14 @@ import type { ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
 import { Command } from "@sapphire/framework";
-import { MessageFlags, PermissionFlagsBits } from "discord.js";
+import { MessageFlags, PermissionFlagsBits, InteractionContextType } from "discord.js";
 
 /** /exclude, takes a member out of everything the bot does, or readmits them. Their points are kept. */
 export class ExcludeCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {
       ...options,
-      preconditions: ["GuildConfigured"],
+      preconditions: ["AdminOnly", "GuildConfigured"],
     });
   }
 
@@ -21,6 +21,7 @@ export class ExcludeCommand extends Command {
     registry.registerChatInputCommand((builder) =>
       builder
         .setName("exclude")
+        .setContexts(InteractionContextType.Guild)
         .setDescription("Excluye a un usuario de las actividades del bot (o lo readmite)")
         .addUserOption((option) =>
           option.setName("user").setDescription("El usuario a excluir o readmitir").setRequired(true),

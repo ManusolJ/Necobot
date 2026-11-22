@@ -13,7 +13,7 @@ import { VISION_TAG_MESSAGES, VISION_UNKNOWN, VISION_FALLBACK } from "../vision.
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
 import { Command } from "@sapphire/framework";
-import { AttachmentBuilder, type ChatInputCommandInteraction } from "discord.js";
+import { AttachmentBuilder, type ChatInputCommandInteraction, InteractionContextType } from "discord.js";
 
 /** /scan, says what an image shows (see VISION_TAGS) and counts the scan on /profile. */
 export class ScanCommand extends Command {
@@ -28,6 +28,7 @@ export class ScanCommand extends Command {
     registry.registerChatInputCommand((builder) =>
       builder
         .setName("scan")
+        .setContexts(InteractionContextType.Guild)
         .setDescription("Enseñame una imagen y te diré qué veo en ella.")
         .addAttachmentOption((option) =>
           option.setName("imagen").setDescription("La imagen que quieres que mire.").setRequired(true),

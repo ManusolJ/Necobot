@@ -55,6 +55,7 @@ import {
   ComponentType,
   ActionRowBuilder,
   PermissionFlagsBits,
+  InteractionContextType,
 } from "discord.js";
 
 const CONFIRM_ID = "clean-confirm";
@@ -81,6 +82,7 @@ export class CleanCommand extends Command {
     registry.registerChatInputCommand((builder) =>
       builder
         .setName("clean")
+        .setContexts(InteractionContextType.Guild)
         .setDescription(`Borra los últimos mensajes de un canal (predeterminado: ${String(CLEANUP_MESSAGE_COUNT)})`)
         .addChannelOption((option) =>
           option

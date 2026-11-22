@@ -5,8 +5,8 @@ import { requireGuildMember } from "@shared/utils/guild-context.util.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 import type { ChatInputCommandInteraction, InteractionReplyOptions } from "discord.js";
 
-import { MessageFlags } from "discord.js";
 import { Command } from "@sapphire/framework";
+import { MessageFlags, InteractionContextType } from "discord.js";
 
 export class BalanceCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -20,6 +20,7 @@ export class BalanceCommand extends Command {
     registry.registerChatInputCommand((builder) =>
       builder
         .setName("balance")
+        .setContexts(InteractionContextType.Guild)
         .setDescription("Comprueba cuantos puntos tienes actualmente")
         .addBooleanOption((option) =>
           option

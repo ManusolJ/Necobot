@@ -1,5 +1,7 @@
 import { logger } from "@infrastructure/config/logger.config.js";
 
+import { createSerialQueue } from "@shared/utils/serial-queue.util.js";
+
 import type { LabelScore } from "./label-score.type.js";
 import type { ImageClassifier } from "./image-classifier.type.js";
 
@@ -13,6 +15,9 @@ const MODEL_CACHE_PATH = resolve(VISION_MODEL_CACHE_DIR);
 transformersEnv.cacheDir = MODEL_CACHE_PATH;
 
 let classifierPromise: Promise<ImageClassifier> | undefined;
+
+/** One inference at a time: onnxruntime already spreads each one across the CPU cores, so overlapping them only slows all. */
+const runInference = createSerialQueue();
 
 /** Loads the CLIP model once and shares the promise. Callers clear it after a failure so the next call retries. */
 function loadClassifier(): Promise<ImageClassifier> {
@@ -47,9 +52,11 @@ export async function classifyImage(image: Blob, labels: readonly string[]): Pro
   }
 
   try {
-    const raw = await RawImage.fromBlob(image);
+    return await runInference(async () => {
+      const raw = await RawImage.fromBlob(image);
 
-    return await classifier(raw, [...labels], { hypothesis_template: "{}" });
+      return classifier(raw, [...labels], { hypothesis_template: "{}" });
+    });
   } catch (error) {
     logger.error({ err: error }, "Image classification failed");
     return undefined;

@@ -22,6 +22,7 @@ import type { VoiceBasedChannel, ChatInputCommandInteraction } from "discord.js"
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
 import { Command } from "@sapphire/framework";
+import { InteractionContextType } from "discord.js";
 import { getVoiceConnection } from "@discordjs/voice";
 
 const speakingGuilds = new Set<string>();
@@ -39,6 +40,7 @@ export class SpeakCommand extends Command {
     registry.registerChatInputCommand((builder) =>
       builder
         .setName("speak")
+        .setContexts(InteractionContextType.Guild)
         .setDescription(`Me uno a tu canal de voz y digo una de mis frases (${SPEAK_COST}pts).`)
         .addStringOption((option) =>
           option

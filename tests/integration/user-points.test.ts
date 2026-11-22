@@ -8,7 +8,10 @@ import {
   claimDailyBeg,
   recordMineHit,
   isUserExcluded,
+  isUserUwufied,
   claimDailyDrink,
+  setUserUwufication,
+  consumeUwufiedMessage,
   creditPoints,
   transferPoints,
   setUserExclusion,
@@ -330,5 +333,26 @@ describe("exclusion", () => {
     await setUserExclusion(GUILD, USER, true);
 
     expect(await isUserExcluded("guild-2", USER)).toBe(false);
+  });
+});
+
+describe("uwufication", () => {
+  it("reports an unknown user as not uwufied", async () => {
+    expect(await isUserUwufied(GUILD, "ghost")).toBe(false);
+  });
+
+  it("is uwufied until every paid message is spent", async () => {
+    await setUserUwufication(GUILD, USER, 1);
+    expect(await isUserUwufied(GUILD, USER)).toBe(true);
+
+    await consumeUwufiedMessage(GUILD, USER);
+    expect(await isUserUwufied(GUILD, USER)).toBe(false);
+  });
+
+  it("scopes the counter per guild", async () => {
+    await seedGuild("guild-2");
+    await setUserUwufication(GUILD, USER, 3);
+
+    expect(await isUserUwufied("guild-2", USER)).toBe(false);
   });
 });

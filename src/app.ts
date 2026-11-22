@@ -25,7 +25,6 @@ const logLevel = getLogLevel(env.LOG_LEVEL);
 const client = new SapphireClient({
   intents: [
     GatewayIntentBits.Guilds,
-    GatewayIntentBits.GuildMembers,
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent,
     GatewayIntentBits.GuildVoiceStates,

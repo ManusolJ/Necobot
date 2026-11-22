@@ -76,6 +76,7 @@ import {
   ButtonBuilder,
   ComponentType,
   ActionRowBuilder,
+  InteractionContextType,
 } from "discord.js";
 
 const CHOICE_ID_PREFIX = "duel-";
@@ -127,6 +128,7 @@ export class DuelCommand extends Command implements CustomDeniedMessages {
     registry.registerChatInputCommand((builder) =>
       builder
         .setName("duel")
+        .setContexts(InteractionContextType.Guild)
         .setDescription("Reta a alguien (o a mí) a piedra, papel o tijeras")
         .addUserOption((option) =>
           option

@@ -10,8 +10,8 @@ import { MINEFIELD_ARMED, MINEFIELD_NOT_ENOUGH_POINTS } from "../minefield.messa
 import type { ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
-import { MessageFlags } from "discord.js";
 import { Command } from "@sapphire/framework";
+import { MessageFlags, InteractionContextType } from "discord.js";
 
 /** /minefield, buys mines for the main channel at MINE_COST each. */
 export class MinefieldCommand extends Command {
@@ -26,6 +26,7 @@ export class MinefieldCommand extends Command {
     registry.registerChatInputCommand((builder) =>
       builder
         .setName("minefield")
+        .setContexts(InteractionContextType.Guild)
         .setDescription(`Planta minas en el canal principal (${MINE_COST}pts por mina)`)
         .addIntegerOption((option) =>
           option

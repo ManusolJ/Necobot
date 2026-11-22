@@ -19,7 +19,7 @@ import type { Attachment, ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
 import { Command } from "@sapphire/framework";
-import { AttachmentBuilder, MessageFlags } from "discord.js";
+import { AttachmentBuilder, MessageFlags, InteractionContextType } from "discord.js";
 
 /**
  * /monster-time, once a day: show a Monster can. On Fridays it pays; on other days it costs the same range.
@@ -37,6 +37,7 @@ export class MonsterTimeCommand extends Command {
     registry.registerChatInputCommand((builder) =>
       builder
         .setName("monster-time")
+        .setContexts(InteractionContextType.Guild)
         .setDescription("Enseñame un monster un viernes y te dare una recompensa (mas te vale que sea viernes)")
         .addAttachmentOption((option) =>
           option.setName("monster").setDescription("Tu precioso monstruo").setRequired(true),

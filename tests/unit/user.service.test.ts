@@ -12,6 +12,8 @@ const deductGuildUserPoints = vi.hoisted(() => vi.fn());
 const setGuildUserExclusion = vi.hoisted(() => vi.fn());
 const setGuildUserUwufication = vi.hoisted(() => vi.fn());
 const consumeGuildUserUwufication = vi.hoisted(() => vi.fn());
+const findGuildUserExcludedAt = vi.hoisted(() => vi.fn());
+const findGuildUserUwufiedMessagesLeft = vi.hoisted(() => vi.fn());
 
 vi.mock("@core/repositories/user.repository.js", () => ({
   findGuildUser,
@@ -22,6 +24,8 @@ vi.mock("@core/repositories/user.repository.js", () => ({
   setGuildUserExclusion,
   setGuildUserUwufication,
   consumeGuildUserUwufication,
+  findGuildUserExcludedAt,
+  findGuildUserUwufiedMessagesLeft,
 }));
 
 const {
@@ -75,6 +79,8 @@ beforeEach(() => {
   setGuildUserExclusion.mockReset();
   setGuildUserUwufication.mockReset();
   consumeGuildUserUwufication.mockReset();
+  findGuildUserExcludedAt.mockReset();
+  findGuildUserUwufiedMessagesLeft.mockReset();
 });
 
 describe("getGuildUser", () => {
@@ -89,23 +95,33 @@ describe("getGuildUser", () => {
 describe("isUserExcluded", () => {
   // Normal case: an exclusion timestamp is the marker the moderation flow sets, so any date means excluded.
   it("reports an excluded user when the timestamp is set", async () => {
-    findGuildUser.mockResolvedValue(guildUser({ excludedAt: new Date("2026-01-01T00:00:00Z") }));
+    findGuildUserExcludedAt.mockResolvedValue(new Date("2026-01-01T00:00:00Z"));
 
     expect(await isUserExcluded(GUILD, USER)).toBe(true);
+    expect(findGuildUserExcludedAt).toHaveBeenCalledWith(GUILD, USER);
   });
 
   // Normal case: a row that exists but was never excluded (or was re-included) must read as allowed.
   it("reports a user with a null timestamp as not excluded", async () => {
-    findGuildUser.mockResolvedValue(guildUser({ excludedAt: null }));
+    findGuildUserExcludedAt.mockResolvedValue(null);
 
     expect(await isUserExcluded(GUILD, USER)).toBe(false);
   });
 
   // Edge case: an unknown user must default to allowed rather than throwing on the optional chain.
   it("treats a missing user as not excluded", async () => {
-    findGuildUser.mockResolvedValue(undefined);
+    findGuildUserExcludedAt.mockResolvedValue(undefined);
 
     expect(await isUserExcluded(GUILD, USER)).toBe(false);
+  });
+
+  // It runs on every command and message, so it must not load the whole member.
+  it("does not load the whole member", async () => {
+    findGuildUserExcludedAt.mockResolvedValue(null);
+
+    await isUserExcluded(GUILD, USER);
+
+    expect(findGuildUser).not.toHaveBeenCalled();
   });
 });
 
@@ -151,30 +167,40 @@ describe("setUserExclusion", () => {
 describe("isUserUwufied", () => {
   // Normal case: a positive counter means the target still owes uwufied messages.
   it("reports a user with messages left as uwufied", async () => {
-    findGuildUser.mockResolvedValue(guildUser({ uwufiedMessagesLeft: 3 }));
+    findGuildUserUwufiedMessagesLeft.mockResolvedValue(3);
 
     expect(await isUserUwufied(GUILD, USER)).toBe(true);
+    expect(findGuildUserUwufiedMessagesLeft).toHaveBeenCalledWith(GUILD, USER);
   });
 
   // Normal case: a spent counter means the debuff is over.
   it("reports a user with a spent counter as not uwufied", async () => {
-    findGuildUser.mockResolvedValue(guildUser({ uwufiedMessagesLeft: 0 }));
+    findGuildUserUwufiedMessagesLeft.mockResolvedValue(0);
 
     expect(await isUserUwufied(GUILD, USER)).toBe(false);
   });
 
   // Edge case: an unknown user has nothing pending, and must never default to uwufied.
   it("treats a missing user as not uwufied", async () => {
-    findGuildUser.mockResolvedValue(undefined);
+    findGuildUserUwufiedMessagesLeft.mockResolvedValue(undefined);
 
     expect(await isUserUwufied(GUILD, USER)).toBe(false);
   });
 
   // Edge case: a counter that somehow went negative is still nothing left to spend.
   it("treats a negative counter as not uwufied", async () => {
-    findGuildUser.mockResolvedValue(guildUser({ uwufiedMessagesLeft: -1 }));
+    findGuildUserUwufiedMessagesLeft.mockResolvedValue(-1);
 
     expect(await isUserUwufied(GUILD, USER)).toBe(false);
+  });
+
+  // It runs on every message, so it must not load the whole member.
+  it("does not load the whole member", async () => {
+    findGuildUserUwufiedMessagesLeft.mockResolvedValue(0);
+
+    await isUserUwufied(GUILD, USER);
+
+    expect(findGuildUser).not.toHaveBeenCalled();
   });
 });
 

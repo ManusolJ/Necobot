@@ -144,7 +144,7 @@ function commandTemplate(className: string, slashName: string): string {
 import type { ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
-import { MessageFlags } from "discord.js";
+import { MessageFlags, InteractionContextType } from "discord.js";
 import { Command } from "@sapphire/framework";
 
 export class ${className} extends Command {
@@ -157,7 +157,10 @@ export class ${className} extends Command {
 
   public override registerApplicationCommands(registry: ApplicationCommandRegistry): Awaitable<void> {
     registry.registerChatInputCommand((builder) =>
-      builder.setName("${slashName}").setDescription("TODO: describe what /${slashName} does"),
+      builder
+        .setName("${slashName}")
+        .setContexts(InteractionContextType.Guild)
+        .setDescription("TODO: describe what /${slashName} does"),
     );
   }
 

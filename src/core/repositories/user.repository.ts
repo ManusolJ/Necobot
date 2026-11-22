@@ -131,6 +131,34 @@ export async function findGuildUser(
   return row;
 }
 
+/** The member's exclusion stamp, read from user_data alone. Undefined when the member has no row. */
+export async function findGuildUserExcludedAt(
+  guildId: string,
+  userId: string,
+  executor: DbExecutor = db,
+): Promise<Date | null | undefined> {
+  const [row] = await executor
+    .select({ excludedAt: userData.excludedAt })
+    .from(userData)
+    .where(memberOf(userData, guildId, userId));
+
+  return row?.excludedAt;
+}
+
+/** The member's uwufied-message counter, read from user_state alone. Undefined when the member has no row. */
+export async function findGuildUserUwufiedMessagesLeft(
+  guildId: string,
+  userId: string,
+  executor: DbExecutor = db,
+): Promise<number | undefined> {
+  const [row] = await executor
+    .select({ uwufiedMessagesLeft: userState.uwufiedMessagesLeft })
+    .from(userState)
+    .where(memberOf(userState, guildId, userId));
+
+  return row?.uwufiedMessagesLeft;
+}
+
 /** Takes points only if the balance covers them. Returns undefined otherwise, or when the member has no row. */
 export async function deductGuildUserPoints(
   guildId: string,

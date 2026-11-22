@@ -11,8 +11,8 @@ import { UWUFY_COST, UWUFY_MESSAGE_COUNT } from "../uwufier.constants.js";
 import type { ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
-import { MessageFlags } from "discord.js";
 import { Command } from "@sapphire/framework";
+import { MessageFlags, InteractionContextType } from "discord.js";
 
 /**
  * /uwufier, pays UWUFY_COST to uwufy the target's next UWUFY_MESSAGE_COUNT messages.
@@ -30,6 +30,7 @@ export class UwufierCommand extends Command {
     registry.registerChatInputCommand((builder) =>
       builder
         .setName("uwufier")
+        .setContexts(InteractionContextType.Guild)
         .setDescription(
           `Haz que los siguientes ${String(UWUFY_MESSAGE_COUNT)} mensajes de alguien sean uwuficados (${String(UWUFY_COST)}pts)`,
         )

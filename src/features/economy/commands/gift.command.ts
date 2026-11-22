@@ -10,8 +10,8 @@ import { GIFT_SENT, GIFT_TO_BOT, GIFT_TO_SELF, GIFT_TO_EXCLUDED, GIFT_NOT_ENOUGH
 import type { ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
-import { MessageFlags } from "discord.js";
 import { Command } from "@sapphire/framework";
+import { MessageFlags, InteractionContextType } from "discord.js";
 
 /** /gift, gives points to another member. It does not count as their historical points. */
 export class GiftCommand extends Command implements CustomDeniedMessages {
@@ -32,6 +32,7 @@ export class GiftCommand extends Command implements CustomDeniedMessages {
     registry.registerChatInputCommand((builder) =>
       builder
         .setName("gift")
+        .setContexts(InteractionContextType.Guild)
         .setDescription("Regala puntos a otro usuario del servidor")
         .addUserOption((option) => option.setName("user").setDescription("Quien recibe tus puntos").setRequired(true))
         .addIntegerOption((option) =>

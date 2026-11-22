@@ -11,14 +11,14 @@ import type { ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
 import { Command } from "@sapphire/framework";
-import { ChannelType, MessageFlags, PermissionFlagsBits } from "discord.js";
+import { ChannelType, MessageFlags, PermissionFlagsBits, InteractionContextType } from "discord.js";
 
 /** /add-channel, registers a channel for a purpose, replacing the previous one for that purpose. */
 export class AddChannelCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {
       ...options,
-      preconditions: ["GuildConfigured"],
+      preconditions: ["AdminOnly", "GuildConfigured"],
     });
   }
 
@@ -26,6 +26,7 @@ export class AddChannelCommand extends Command {
     registry.registerChatInputCommand((builder) =>
       builder
         .setName("add-channel")
+        .setContexts(InteractionContextType.Guild)
         .setDescription("Añade un canal adicional para el bot, usado como medio alternativo para algunas funciones")
         .addChannelOption((option) =>
           option

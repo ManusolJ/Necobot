@@ -101,6 +101,14 @@ describe("generatePiece", () => {
     expect(piece.contents).toContain("export class ShopCommand extends Command");
   });
 
+  // New commands must be guild-only like the rest; the command-contexts test fails otherwise.
+  it("registers a generated command for guilds only", () => {
+    const piece = generatePiece({ type: "command", name: "shop", feature: "economy" });
+
+    expect(piece.contents).toContain(".setContexts(InteractionContextType.Guild)");
+    expect(piece.contents).toContain('import { MessageFlags, InteractionContextType } from "discord.js";');
+  });
+
   // Most features here are named after their single command, so omitting --feature starts one.
   it("defaults a command's feature to its own name", () => {
     expect(generatePiece({ type: "command", name: "slap" }).path).toBe("src/features/slap/commands/slap.command.ts");

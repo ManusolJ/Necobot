@@ -18,6 +18,8 @@ import {
   claimGuildUserDailyDrink,
   setGuildUserLastDrunkAt,
   claimGuildUserBirthdayWarning,
+  findGuildUserExcludedAt,
+  findGuildUserUwufiedMessagesLeft,
 } from "@core/repositories/user.repository.js";
 
 import type { Birthday } from "@shared/types/birthday.type.js";
@@ -44,12 +46,14 @@ export async function getGuildUser(guildId: string, userId: string): Promise<Gui
   return findGuildUser(guildId, userId);
 }
 
+/** Runs on every command and many messages, so it reads one column instead of the whole member. */
 export async function isUserExcluded(guildId: string, userId: string): Promise<boolean> {
-  return (await findGuildUser(guildId, userId))?.excludedAt != null;
+  return (await findGuildUserExcludedAt(guildId, userId)) != null;
 }
 
+/** Runs on every message, so it reads one column instead of the whole member. */
 export async function isUserUwufied(guildId: string, userId: string): Promise<boolean> {
-  return ((await findGuildUser(guildId, userId))?.uwufiedMessagesLeft ?? 0) > 0;
+  return ((await findGuildUserUwufiedMessagesLeft(guildId, userId)) ?? 0) > 0;
 }
 
 export async function setUserExclusion(guildId: string, userId: string, excluded: boolean): Promise<GuildUser> {

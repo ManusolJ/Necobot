@@ -6,8 +6,8 @@ import { BOT_DISPLAY_NAME, EMBED_COLOR } from "@shared/consts/branding.constants
 import type { ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
-import { EmbedBuilder } from "discord.js";
 import { Command } from "@sapphire/framework";
+import { EmbedBuilder, InteractionContextType } from "discord.js";
 
 export class ProfileCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -19,7 +19,10 @@ export class ProfileCommand extends Command {
 
   public override registerApplicationCommands(registry: ApplicationCommandRegistry): Awaitable<void> {
     registry.registerChatInputCommand((builder) =>
-      builder.setName("profile").setDescription("Muestra tu perfil con todas tus estadisticas del servidor"),
+      builder
+        .setName("profile")
+        .setContexts(InteractionContextType.Guild)
+        .setDescription("Muestra tu perfil con todas tus estadisticas del servidor"),
     );
   }
 
