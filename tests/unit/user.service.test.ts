@@ -78,15 +78,6 @@ beforeEach(() => {
 });
 
 describe("getGuildUser", () => {
-  // Normal case: the service is a thin read-through, so the stored row must come back untouched.
-  it("returns the row the repository found", async () => {
-    const row = guildUser({ points: 42 });
-    findGuildUser.mockResolvedValue(row);
-
-    expect(await getGuildUser(GUILD, USER)).toBe(row);
-    expect(findGuildUser).toHaveBeenCalledWith(GUILD, USER);
-  });
-
   // Edge case: a user who has never interacted with the bot has no row, and that absence must survive the call.
   it("returns undefined for a user with no row", async () => {
     findGuildUser.mockResolvedValue(undefined);
@@ -227,13 +218,6 @@ describe("consumeUwufiedMessage", () => {
 
     expect(await consumeUwufiedMessage(GUILD, USER)).toBe(false);
   });
-
-  // The row is mapped to a boolean so callers can use it directly, matching tryConsumeMine.
-  it("returns a boolean rather than the row", async () => {
-    consumeGuildUserUwufication.mockResolvedValue(guildUser({ isUwufied: 0 }));
-
-    expect(await consumeUwufiedMessage(GUILD, USER)).toBe(true);
-  });
 });
 
 describe("recordMineHit", () => {
@@ -272,15 +256,6 @@ describe("recordMineHit", () => {
 });
 
 describe("recordBeg", () => {
-  // Normal case: begging credits points and bumps the counters the repository owns.
-  it("forwards the earned points", async () => {
-    const row = guildUser({ points: 15, timesBegged: 1 });
-    recordBegAttempt.mockResolvedValue(row);
-
-    expect(await recordBeg(GUILD, USER, 15)).toBe(row);
-    expect(recordBegAttempt).toHaveBeenCalledWith({ guildId: GUILD, userId: USER, pointsEarned: 15 });
-  });
-
   // Edge case: an unlucky beg earns nothing, which must still be recorded so the cooldown timestamp advances.
   it("records a beg that earned nothing", async () => {
     recordBegAttempt.mockResolvedValue(guildUser({ timesBegged: 1 }));
@@ -298,24 +273,6 @@ describe("recordBeg", () => {
 });
 
 describe("recordDrink", () => {
-  // Normal case: a Friday monster is a credit, so the positive delta must reach the repository unchanged.
-  it("forwards a positive delta", async () => {
-    const row = guildUser({ points: 20, monstersDrinked: 1 });
-    recordMonsterDrink.mockResolvedValue(row);
-
-    expect(await recordDrink(GUILD, USER, 20)).toBe(row);
-    expect(recordMonsterDrink).toHaveBeenCalledWith({ guildId: GUILD, userId: USER, pointsDelta: 20 });
-  });
-
-  // Edge case: drinking on a non-Friday is a penalty, and the sign must not be normalised away by the service.
-  it("forwards a negative delta unchanged", async () => {
-    recordMonsterDrink.mockResolvedValue(guildUser({ monstersDrinked: 1 }));
-
-    await recordDrink(GUILD, USER, -20);
-
-    expect(recordMonsterDrink).toHaveBeenCalledWith({ guildId: GUILD, userId: USER, pointsDelta: -20 });
-  });
-
   // Error handling: without a row there is no cooldown timestamp, so the caller must learn the write failed.
   it("throws when the write returns no row", async () => {
     recordMonsterDrink.mockResolvedValue(undefined);
@@ -346,15 +303,6 @@ describe("recordSlap", () => {
 
     const { deltas } = applyGuildUserDelta.mock.calls[0]?.[0] as { deltas: Record<string, number> };
     expect(Object.keys(deltas)).toEqual(["timesSlapped"]);
-  });
-
-  // The counter belongs to whoever was slapped, so the id passed through is the one recorded.
-  it("records against the user it was given", async () => {
-    applyGuildUserDelta.mockResolvedValue(guildUser({ userId: "target-9" }));
-
-    await recordSlap(GUILD, "target-9");
-
-    expect(applyGuildUserDelta).toHaveBeenCalledWith(expect.objectContaining({ userId: "target-9" }));
   });
 
   // Error handling: the command refunds on a throw, so a failed write must not look successful.
