@@ -1,6 +1,7 @@
 import { db } from "@infrastructure/database/client.js";
 import { userData, userState, userStats } from "@infrastructure/database/schema/user.schema.js";
 
+import { lockGuildUserBalances } from "@core/repositories/user.repository.js";
 import {
   recordBeg,
   recordDrink,
@@ -354,5 +355,35 @@ describe("uwufication", () => {
     await setUserUwufication(GUILD, USER, 3);
 
     expect(await isUserUwufied("guild-2", USER)).toBe(false);
+  });
+});
+
+describe("lockGuildUserBalances", () => {
+  // The lock order is what prevents deadlocks, so the rows must come back sorted whatever order was asked for.
+  it("returns the existing balances in user id order", async () => {
+    await creditPoints(GUILD, "user-b", 20);
+    await creditPoints(GUILD, "user-a", 10);
+
+    const locked = await db.transaction((tx) => lockGuildUserBalances(GUILD, ["user-b", "user-a", "ghost"], tx));
+
+    expect(locked).toEqual([
+      { userId: "user-a", points: 10 },
+      { userId: "user-b", points: 20 },
+    ]);
+  });
+
+  it("locks each member once even when asked twice", async () => {
+    await creditPoints(GUILD, USER, 5);
+
+    const locked = await db.transaction((tx) => lockGuildUserBalances(GUILD, [USER, USER], tx));
+
+    expect(locked).toHaveLength(1);
+  });
+
+  it("only locks members of the given guild", async () => {
+    await seedGuild("guild-2");
+    await creditPoints("guild-2", USER, 5);
+
+    expect(await db.transaction((tx) => lockGuildUserBalances(GUILD, [USER], tx))).toEqual([]);
   });
 });

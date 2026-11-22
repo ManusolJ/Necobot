@@ -14,6 +14,7 @@ const setGuildUserUwufication = vi.hoisted(() => vi.fn());
 const consumeGuildUserUwufication = vi.hoisted(() => vi.fn());
 const findGuildUserExcludedAt = vi.hoisted(() => vi.fn());
 const findGuildUserUwufiedMessagesLeft = vi.hoisted(() => vi.fn());
+const lockGuildUserBalances = vi.hoisted(() => vi.fn());
 
 vi.mock("@core/repositories/user.repository.js", () => ({
   findGuildUser,
@@ -26,6 +27,7 @@ vi.mock("@core/repositories/user.repository.js", () => ({
   consumeGuildUserUwufication,
   findGuildUserExcludedAt,
   findGuildUserUwufiedMessagesLeft,
+  lockGuildUserBalances,
 }));
 
 const {
@@ -41,6 +43,7 @@ const {
   setUserUwufication,
   consumeUwufiedMessage,
   subtractPointsFromUser,
+  transferPoints,
   confiscatePointsPercent,
 } = await import("@core/services/user.service.js");
 
@@ -81,6 +84,7 @@ beforeEach(() => {
   consumeGuildUserUwufication.mockReset();
   findGuildUserExcludedAt.mockReset();
   findGuildUserUwufiedMessagesLeft.mockReset();
+  lockGuildUserBalances.mockReset().mockResolvedValue([]);
 });
 
 describe("getGuildUser", () => {
@@ -382,26 +386,26 @@ describe("subtractPointsFromUser", () => {
 describe("confiscatePointsPercent", () => {
   // Normal case: the percentage is taken off the current balance and deducted in one follow-up write.
   it("takes the percentage of the current balance", async () => {
-    findGuildUser.mockResolvedValue(guildUser({ points: 100 }));
+    lockGuildUserBalances.mockResolvedValue([{ userId: USER, points: 100 }]);
     const updated = guildUser({ points: 75 });
     deductGuildUserPoints.mockResolvedValue(updated);
 
     expect(await confiscatePointsPercent(GUILD, USER, 0.25)).toEqual({ taken: 25, user: updated });
-    expect(deductGuildUserPoints).toHaveBeenCalledWith(GUILD, USER, 25);
+    expect(deductGuildUserPoints).toHaveBeenCalledWith(GUILD, USER, 25, expect.anything());
   });
 
   // Edge case: points are whole numbers, so a fractional share must be floored rather than rounded.
   it("floors a fractional share", async () => {
-    findGuildUser.mockResolvedValue(guildUser({ points: 99 }));
+    lockGuildUserBalances.mockResolvedValue([{ userId: USER, points: 99 }]);
     deductGuildUserPoints.mockResolvedValue(guildUser({ points: 75 }));
 
     expect((await confiscatePointsPercent(GUILD, USER, 0.25))?.taken).toBe(24);
-    expect(deductGuildUserPoints).toHaveBeenCalledWith(GUILD, USER, 24);
+    expect(deductGuildUserPoints).toHaveBeenCalledWith(GUILD, USER, 24, expect.anything());
   });
 
   // Edge case: a full confiscation must clear the balance exactly, with no rounding drift.
   it("takes the whole balance at one hundred percent", async () => {
-    findGuildUser.mockResolvedValue(guildUser({ points: 77 }));
+    lockGuildUserBalances.mockResolvedValue([{ userId: USER, points: 77 }]);
     deductGuildUserPoints.mockResolvedValue(guildUser({ points: 0 }));
 
     expect((await confiscatePointsPercent(GUILD, USER, 1))?.taken).toBe(77);
@@ -409,7 +413,7 @@ describe("confiscatePointsPercent", () => {
 
   // Edge case: an unknown user has nothing to confiscate, and no write should be attempted for them.
   it("returns undefined for a missing user without writing", async () => {
-    findGuildUser.mockResolvedValue(undefined);
+    lockGuildUserBalances.mockResolvedValue([]);
 
     expect(await confiscatePointsPercent(GUILD, USER, 0.25)).toBeUndefined();
     expect(deductGuildUserPoints).not.toHaveBeenCalled();
@@ -417,7 +421,7 @@ describe("confiscatePointsPercent", () => {
 
   // Edge case: a broke user is skipped up front so the command can answer without touching the database.
   it("returns undefined for a zero balance without writing", async () => {
-    findGuildUser.mockResolvedValue(guildUser({ points: 0 }));
+    lockGuildUserBalances.mockResolvedValue([{ userId: USER, points: 0 }]);
 
     expect(await confiscatePointsPercent(GUILD, USER, 0.25)).toBeUndefined();
     expect(deductGuildUserPoints).not.toHaveBeenCalled();
@@ -425,7 +429,7 @@ describe("confiscatePointsPercent", () => {
 
   // A negative balance (mine and monster penalties are allowed to overdraw) is nothing worth confiscating.
   it("returns undefined for a negative balance", async () => {
-    findGuildUser.mockResolvedValue(guildUser({ points: -10 }));
+    lockGuildUserBalances.mockResolvedValue([{ userId: USER, points: -10 }]);
 
     expect(await confiscatePointsPercent(GUILD, USER, 0.25)).toBeUndefined();
     expect(deductGuildUserPoints).not.toHaveBeenCalled();
@@ -433,17 +437,38 @@ describe("confiscatePointsPercent", () => {
 
   // Edge case: a share that floors to zero is a no-op, so no pointless zero-value write should be issued.
   it("returns undefined when the share floors to zero", async () => {
-    findGuildUser.mockResolvedValue(guildUser({ points: 3 }));
+    lockGuildUserBalances.mockResolvedValue([{ userId: USER, points: 3 }]);
 
     expect(await confiscatePointsPercent(GUILD, USER, 0.1)).toBeUndefined();
     expect(deductGuildUserPoints).not.toHaveBeenCalled();
   });
 
-  // Error handling: the read and the write are not atomic, so a balance drained in between yields undefined, not a throw.
-  it("returns undefined when the deduction loses a race", async () => {
-    findGuildUser.mockResolvedValue(guildUser({ points: 100 }));
-    deductGuildUserPoints.mockResolvedValue(undefined);
+  // Regression: the balance used to be read outside the write, so a gift landing in between skewed the share.
+  it("reads the balance under a lock in the same transaction as the deduction", async () => {
+    lockGuildUserBalances.mockResolvedValue([{ userId: USER, points: 100 }]);
+    deductGuildUserPoints.mockResolvedValue(guildUser({ points: 75 }));
 
-    expect(await confiscatePointsPercent(GUILD, USER, 0.25)).toBeUndefined();
+    await confiscatePointsPercent(GUILD, USER, 0.25);
+
+    const tx: unknown = lockGuildUserBalances.mock.calls[0]?.[2];
+    expect(lockGuildUserBalances).toHaveBeenCalledWith(GUILD, [USER], tx);
+    expect(deductGuildUserPoints).toHaveBeenCalledWith(GUILD, USER, 25, tx);
+    expect(findGuildUser).not.toHaveBeenCalled();
+  });
+});
+
+describe("transferPoints", () => {
+  // Regression: two opposite transfers used to lock the two balances in opposite orders and could deadlock.
+  it("locks both balances before moving any points", async () => {
+    deductGuildUserPoints.mockResolvedValue(guildUser({ points: 50 }));
+    applyGuildUserDelta.mockResolvedValue(guildUser({ userId: "receiver" }));
+
+    await transferPoints(GUILD, USER, "receiver", 50);
+
+    const tx: unknown = lockGuildUserBalances.mock.calls[0]?.[2];
+    expect(lockGuildUserBalances).toHaveBeenCalledWith(GUILD, [USER, "receiver"], tx);
+    expect(lockGuildUserBalances.mock.invocationCallOrder[0]).toBeLessThan(
+      deductGuildUserPoints.mock.invocationCallOrder[0] ?? 0,
+    );
   });
 });

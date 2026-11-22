@@ -103,6 +103,25 @@ describe("TransformMessageListener", () => {
     expect(order).toEqual(["send", "delete"]);
   });
 
+  // Regression: two messages arriving together in a channel without a webhook each created one.
+  it("creates one webhook for messages that arrive together", async () => {
+    const channel = {
+      id: CHANNEL,
+      type: ChannelType.GuildText,
+      client: { user: { id: "bot-1" } },
+      fetchWebhooks,
+      createWebhook,
+    };
+
+    await Promise.all([
+      listener.run(stubMessage({ channel, id: "message-1" })),
+      listener.run(stubMessage({ channel, id: "message-2" })),
+    ]);
+
+    expect(createWebhook).toHaveBeenCalledOnce();
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
   // A failed send must leave the original message in place rather than losing its content.
   it("keeps the original when the send fails", async () => {
     send.mockRejectedValue(new Error("webhook gone"));

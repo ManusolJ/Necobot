@@ -18,6 +18,7 @@ import {
 import { randomUUID } from "node:crypto";
 
 let cachedSession: RedditSession | undefined;
+let pendingSession: Promise<RedditSession | undefined> | undefined;
 
 function randomQualityOfService(): string {
   return (Math.floor(Math.random() * 99_000 + 1_000) / 1_000).toFixed(3);
@@ -98,14 +99,25 @@ async function mintSession(): Promise<RedditSession | undefined> {
   }
 }
 
-/** Returns the cached token, minting a new one when it is missing or about to expire. Undefined if minting fails. */
+/**
+ * Returns the cached token, minting a new one when it is missing or about to expire. Calls made while a token is
+ * being minted wait for that one instead of minting their own. Undefined if minting fails.
+ */
 export async function getSession(): Promise<RedditSession | undefined> {
   if (cachedSession && Date.now() < cachedSession.expiresAt) {
     return cachedSession;
   }
 
-  cachedSession = await mintSession();
-  return cachedSession;
+  pendingSession ??= mintSession()
+    .then((session) => {
+      cachedSession = session;
+      return session;
+    })
+    .finally(() => {
+      pendingSession = undefined;
+    });
+
+  return pendingSession;
 }
 
 /** Drops the cached token, e.g. after a 401. */

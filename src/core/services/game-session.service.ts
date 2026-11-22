@@ -1,7 +1,11 @@
 import { db } from "@infrastructure/database/client.js";
 import { GameSessionPersistError } from "@infrastructure/errors/domain.errors.js";
 
-import { deductGuildUserPoints, applyGuildUserDelta } from "@core/repositories/user.repository.js";
+import {
+  applyGuildUserDelta,
+  deductGuildUserPoints,
+  lockGuildUserBalances,
+} from "@core/repositories/user.repository.js";
 import {
   findGameSession,
   insertGameSession,
@@ -104,6 +108,9 @@ export async function settleGameSession(sessionId: number, payouts: Record<strin
     if (!session) {
       throw new GameSessionPersistError({ guildId: "unknown", sessionId });
     }
+
+    // Same lock order as transferPoints, so a payout and a gift between the same players cannot deadlock.
+    await lockGuildUserBalances(session.guildId, Object.keys(payouts), tx);
 
     for (const [userId, points] of Object.entries(payouts)) {
       await credit(session.guildId, userId, points, tx);

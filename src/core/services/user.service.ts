@@ -20,6 +20,7 @@ import {
   claimGuildUserBirthdayWarning,
   findGuildUserExcludedAt,
   findGuildUserUwufiedMessagesLeft,
+  lockGuildUserBalances,
 } from "@core/repositories/user.repository.js";
 
 import type { Birthday } from "@shared/types/birthday.type.js";
@@ -195,6 +196,8 @@ export async function transferPoints(
   points: number,
 ): Promise<GuildUser | undefined> {
   return db.transaction(async (tx) => {
+    await lockGuildUserBalances(guildId, [fromId, toId], tx);
+
     const charged = await deductGuildUserPoints(guildId, fromId, points, tx);
 
     if (!charged) {
@@ -233,26 +236,25 @@ export async function grantPoints(guildId: string, userId: string, points: numbe
   );
 }
 
-/** Takes floor(points × percent). Returns undefined when there is nothing to take. */
+/**
+ * Takes floor(points × percent). The balance is locked while the share is worked out, so nothing can change it
+ * in between. Returns undefined when there is nothing to take.
+ */
 export async function confiscatePointsPercent(
   guildId: string,
   userId: string,
   percent: number,
 ): Promise<{ taken: number; user: GuildUser } | undefined> {
-  const current = await findGuildUser(guildId, userId);
-  if (!current || current.points <= 0) {
-    return undefined;
-  }
+  return db.transaction(async (tx) => {
+    const [balance] = await lockGuildUserBalances(guildId, [userId], tx);
+    const taken = balance && balance.points > 0 ? Math.floor(balance.points * percent) : 0;
 
-  const taken = Math.floor(current.points * percent);
-  if (taken <= 0) {
-    return undefined;
-  }
+    if (taken <= 0) {
+      return undefined;
+    }
 
-  const updated = await deductGuildUserPoints(guildId, userId, taken);
-  if (!updated) {
-    return undefined;
-  }
+    const user = await deductGuildUserPoints(guildId, userId, taken, tx);
 
-  return { taken, user: updated };
+    return user ? { taken, user } : undefined;
+  });
 }

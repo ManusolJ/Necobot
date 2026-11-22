@@ -23,7 +23,7 @@ import { Events, Listener } from "@sapphire/framework";
  * then deletes the original. Each rewrite uses one of their remaining messages; a failed one gives it back.
  */
 export class TransformMessageListener extends Listener<typeof Events.MessageCreate> {
-  private readonly webhooks = new WeakMap<TextChannel, Webhook>();
+  private readonly webhooks = new WeakMap<TextChannel, Promise<Webhook>>();
 
   public constructor(context: Listener.LoaderContext, options: Listener.Options) {
     super(context, { ...options, event: Events.MessageCreate });
@@ -95,19 +95,22 @@ export class TransformMessageListener extends Listener<typeof Events.MessageCrea
     }
   }
 
-  private async resolveWebhook(channel: TextChannel): Promise<Webhook> {
-    const cached = this.webhooks.get(channel);
+  /** Caches the lookup itself, so messages arriving together share one webhook instead of each creating one. */
+  private resolveWebhook(channel: TextChannel): Promise<Webhook> {
+    let webhook = this.webhooks.get(channel);
 
-    if (cached) {
-      return cached;
+    if (!webhook) {
+      webhook = this.findOrCreateWebhook(channel);
+      this.webhooks.set(channel, webhook);
     }
 
+    return webhook;
+  }
+
+  private async findOrCreateWebhook(channel: TextChannel): Promise<Webhook> {
     const existing = await channel.fetchWebhooks();
     const owned = existing.find((hook) => hook.owner?.id === channel.client.user.id && hook.token !== null);
-    const webhook = owned ?? (await channel.createWebhook({ name: BOT_DISPLAY_NAME }));
 
-    this.webhooks.set(channel, webhook);
-
-    return webhook;
+    return owned ?? channel.createWebhook({ name: BOT_DISPLAY_NAME });
   }
 }

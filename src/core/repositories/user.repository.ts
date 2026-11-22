@@ -10,7 +10,7 @@ import type { GuildUserCounterDeltas } from "@shared/types/counter-deltas.type.j
 import type { SQL } from "drizzle-orm";
 import type { PgTable, PgUpdateSetSource } from "drizzle-orm/pg-core";
 
-import { and, eq, gt, gte, isNull, lt, ne, or, sql } from "drizzle-orm";
+import { and, asc, eq, gt, gte, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
 
 // A guild member is three rows: user_data, user_state and user_stats. Writes go through writeGuildUser,
 // which creates any missing row, so the three always exist together.
@@ -157,6 +157,28 @@ export async function findGuildUserUwufiedMessagesLeft(
     .where(memberOf(userState, guildId, userId));
 
   return row?.uwufiedMessagesLeft;
+}
+
+/**
+ * Locks the members' balances until the transaction ends. Locks are always taken in user id order, so two
+ * transactions touching the same members wait for each other instead of deadlocking. Members with no row are
+ * skipped. Must run inside a transaction.
+ */
+export async function lockGuildUserBalances(
+  guildId: string,
+  userIds: readonly string[],
+  executor: DbExecutor,
+): Promise<{ userId: string; points: number }[]> {
+  if (userIds.length === 0) {
+    return [];
+  }
+
+  return executor
+    .select({ userId: userState.userId, points: userState.points })
+    .from(userState)
+    .where(and(eq(userState.guildId, guildId), inArray(userState.userId, [...new Set(userIds)])))
+    .orderBy(asc(userState.userId))
+    .for("update");
 }
 
 /** Takes points only if the balance covers them. Returns undefined otherwise, or when the member has no row. */

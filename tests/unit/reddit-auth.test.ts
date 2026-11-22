@@ -45,6 +45,24 @@ describe("getSession", () => {
     expect((await getSession())?.accessToken).toBe("token-1");
   });
 
+  // Regression: two calls made while no token was cached each minted their own.
+  it("mints one token for calls made at the same time", async () => {
+    fetchMock.mockResolvedValue(tokenResponse());
+
+    const [first, second] = await Promise.all([getSession(), getSession()]);
+
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(second).toBe(first);
+  });
+
+  // A failed mint must not stick: the next call tries again.
+  it("tries again after a failed mint", async () => {
+    fetchMock.mockRejectedValueOnce(new Error("network down")).mockResolvedValueOnce(tokenResponse());
+
+    expect(await getSession()).toBeUndefined();
+    expect((await getSession())?.accessToken).toBe("token-1");
+  });
+
   // Normal case: the token is minted against the official Android client id via Basic auth.
   it("authenticates as the Android client", async () => {
     fetchMock.mockResolvedValue(tokenResponse());
