@@ -36,6 +36,12 @@ export class BotCannotCleanChannel extends AppError {
   }
 }
 
+export class MemberCannotCleanChannel extends AppError {
+  public constructor(channelId: string, userId: string) {
+    super("member_cannot_clean_channel", { context: { channelId, userId } });
+  }
+}
+
 export class CleanStartMessageNotFound extends AppError {
   public constructor(channelId: string, messageId: string) {
     super("clean_start_message_not_found", { context: { channelId, messageId } });
