@@ -1,16 +1,17 @@
 import { logger } from "@infrastructure/config/logger.config.js";
-import { BotPermissionsNotVerified } from "@infrastructure/errors/domain.errors.js";
 
 import { getGuildSettings } from "@core/services/guild.service.js";
-import { getGuildUser, isUserExcluded, grantPointsToUser } from "@core/services/user.service.js";
+import { getGuildUser, grantPoints } from "@core/services/user.service.js";
 
-import type { RpsChoice } from "@shared/types/rps-choice.type.js";
+import type { CustomDeniedMessages } from "@shared/types/denied-messages.type.js";
 
 import { pickRandom } from "@shared/utils/pick-random.util.js";
 import { EMBED_COLOR } from "@shared/consts/branding.constants.js";
 import { formatMessage } from "@shared/utils/format-message.util.js";
-import { requireGuildMember } from "@shared/utils/guild-context.util.js";
+import { requireGuildMember, requireBotMember } from "@shared/utils/guild-context.util.js";
 import { botCanSendMessagesInChannel } from "@shared/utils/verify-bot-permissions.util.js";
+
+import type { RpsChoice } from "../rps-choice.type.js";
 
 import { DUEL_MAX_BET, DUEL_DEFAULT_BET, DUEL_VS_BOT_REWARD, DUEL_PHASE_TIMEOUT_MS } from "../duel.constants.js";
 import {
@@ -41,6 +42,19 @@ import {
   DUEL_NO_CHOICE_BOTH,
   DUEL_INVITE_TIMEOUT,
   DUEL_CHOICE_REGISTERED,
+  DUEL_BOT_TITLE,
+  DUEL_BOT_INTRO,
+  DUEL_OTHER_BOT,
+  DUEL_NO_MAIN_CHANNEL,
+  DUEL_CHALLENGER_BROKE,
+  DUEL_INVITE_TITLE,
+  DUEL_INVITE_DESCRIPTION,
+  DUEL_ACCEPT_BUTTON,
+  DUEL_DENY_BUTTON,
+  DUEL_INVITE_SENT,
+  DUEL_ACCEPTED,
+  DUEL_SELF,
+  DUEL_EXCLUDED,
 } from "../duel.messages.js";
 
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
@@ -99,11 +113,13 @@ function conclude(embed: EmbedBuilder, description: string): { embeds: EmbedBuil
  * - Another member: the bet is held in a game session. The target accepts in the main channel, both choose, and
  *   the winner takes both stakes. Each phase times out after DUEL_PHASE_TIMEOUT_MS.
  */
-export class DuelCommand extends Command {
+export class DuelCommand extends Command implements CustomDeniedMessages {
+  public readonly deniedMessages = { target_is_self: DUEL_SELF, target_excluded: DUEL_EXCLUDED };
+
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {
       ...options,
-      preconditions: ["GuildConfigured", "NotExcluded"],
+      preconditions: ["GuildConfigured", "NotExcluded", "NotSelf", "NotExcludedTarget"],
     });
   }
 
@@ -167,10 +183,8 @@ export class DuelCommand extends Command {
   ): Promise<void> {
     const embed = new EmbedBuilder()
       .setColor(EMBED_COLOR)
-      .setTitle("Duelo contra la criatura")
-      .setDescription(
-        `<@${member.id}> me reta a piedra, papel o tijeras. Elige tu arma. Tienes ${TIMEOUT_MINUTES} minutos.`,
-      );
+      .setTitle(DUEL_BOT_TITLE)
+      .setDescription(formatMessage(DUEL_BOT_INTRO, { user: `<@${member.id}>`, minutes: TIMEOUT_MINUTES }));
 
     await interaction.reply({ embeds: [embed], components: [buildRpsRow()] });
     const message = await interaction.fetchReply();
@@ -208,7 +222,7 @@ export class DuelCommand extends Command {
 
         const outcome = resolveRps(userChoice, botChoice);
         if (outcome === "challenger") {
-          await grantPointsToUser(guildId, member.id, DUEL_VS_BOT_REWARD);
+          await grantPoints(guildId, member.id, DUEL_VS_BOT_REWARD);
         }
 
         const pool = { draw: DUEL_BOT_DRAW, challenger: DUEL_BOT_WIN, target: DUEL_BOT_LOSE }[outcome];
@@ -234,9 +248,8 @@ export class DuelCommand extends Command {
     target: User,
     bet: number,
   ): Promise<void> {
-    const rejection = await this.rejectUnduellableTarget(guildId, challenger, target);
-    if (rejection) {
-      await interaction.reply({ content: rejection, flags: MessageFlags.Ephemeral });
+    if (target.bot) {
+      await interaction.reply({ content: DUEL_OTHER_BOT, flags: MessageFlags.Ephemeral });
       return;
     }
 
@@ -251,7 +264,7 @@ export class DuelCommand extends Command {
     const mainChannel = await this.resolveMainChannel(interaction, guildId);
     if (!mainChannel) {
       await interaction.reply({
-        content: "No puedo escribir en el canal principal para enviar la invitación. Que un admin revise mis permisos.",
+        content: DUEL_NO_MAIN_CHANNEL,
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -259,23 +272,22 @@ export class DuelCommand extends Command {
 
     const session = await openDuel(guildId, challenger.id, target.id, bet);
     if (!session) {
-      await interaction.reply(
-        `Nyaha~ ¿retando a duelos de **${bet}** puntos sin tenerlos, ${mentions.challenger}? La confianza de los arruinados es admirable. Cancelado.`,
-      );
+      await interaction.reply(formatMessage(DUEL_CHALLENGER_BROKE, { ...mentions, bet }));
       return;
     }
 
     const inviteEmbed = new EmbedBuilder()
       .setColor(EMBED_COLOR)
-      .setTitle("¡Invitación a duelo!")
-      .setDescription(
-        `${mentions.challenger} reta a ${mentions.target} a piedra, papel o tijeras por **${bet}** puntos.\n\n` +
-          `${mentions.target}, ¿aceptas? Tienes ${TIMEOUT_MINUTES} minutos antes de que esto se convierta en una humillación pública.`,
-      );
+      .setTitle(DUEL_INVITE_TITLE)
+      .setDescription(formatMessage(DUEL_INVITE_DESCRIPTION, { ...mentions, bet, minutes: TIMEOUT_MINUTES }));
 
     const inviteRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
-      new ButtonBuilder().setCustomId(ACCEPT_ID).setLabel("Aceptar").setEmoji("⚔️").setStyle(ButtonStyle.Success),
-      new ButtonBuilder().setCustomId(DENY_ID).setLabel("Rechazar").setEmoji("🏳️").setStyle(ButtonStyle.Danger),
+      new ButtonBuilder()
+        .setCustomId(ACCEPT_ID)
+        .setLabel(DUEL_ACCEPT_BUTTON)
+        .setEmoji("⚔️")
+        .setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId(DENY_ID).setLabel(DUEL_DENY_BUTTON).setEmoji("🏳️").setStyle(ButtonStyle.Danger),
     );
 
     let message: Message;
@@ -294,7 +306,7 @@ export class DuelCommand extends Command {
     await attachDuelMessage(session.id, message.channelId, message.id);
 
     await interaction.reply({
-      content: `Invitación enviada a <#${mainChannel.id}>. Tu apuesta de **${bet}** puntos queda reservada.`,
+      content: formatMessage(DUEL_INVITE_SENT, { channel: `<#${mainChannel.id}>`, bet }),
       flags: MessageFlags.Ephemeral,
     });
 
@@ -335,8 +347,7 @@ export class DuelCommand extends Command {
         }
 
         const rpsEmbed = EmbedBuilder.from(inviteEmbed).setDescription(
-          `¡Duelo aceptado! ${mentions.challenger} vs ${mentions.target} por **${bet}** puntos.\n\n` +
-            `Elegid vuestra arma. Tenéis ${TIMEOUT_MINUTES} minutos. El que no elija, pierde su apuesta.`,
+          formatMessage(DUEL_ACCEPTED, { ...mentions, bet, minutes: TIMEOUT_MINUTES }),
         );
 
         try {
@@ -489,26 +500,6 @@ export class DuelCommand extends Command {
     });
   }
 
-  private async rejectUnduellableTarget(
-    guildId: string,
-    challenger: GuildMember,
-    target: User,
-  ): Promise<string | undefined> {
-    if (target.bot) {
-      return "Para retar a un bot, déjame el campo vacío y pelea conmigo, nyaha~.";
-    }
-
-    if (target.id === challenger.id) {
-      return "¿Un duelo contra ti mismo? Busca ayuda. O un rival.";
-    }
-
-    if (await isUserExcluded(guildId, target.id)) {
-      return `<@${target.id}> está excluido de las actividades del bot. No se puede duelar con fantasmas.`;
-    }
-
-    return undefined;
-  }
-
   private async resolveMainChannel(
     interaction: ChatInputCommandInteraction,
     guildId: string,
@@ -523,10 +514,7 @@ export class DuelCommand extends Command {
       return undefined;
     }
 
-    const bot = await interaction.guild?.members.fetchMe();
-    if (!bot) {
-      throw new BotPermissionsNotVerified();
-    }
+    const bot = await requireBotMember(interaction);
 
     return botCanSendMessagesInChannel(bot, channel) ? channel : undefined;
   }

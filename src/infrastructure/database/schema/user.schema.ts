@@ -32,11 +32,11 @@ export const userState = pgTable(
     guildId: text("guild_id").notNull(),
     userId: text("user_id").notNull(),
     points: integer("points").notNull().default(0),
-    // How many of their next messages will be uwufied. A counter, not a flag.
-    isUwufied: integer("is_uwufied").notNull().default(0),
+    // Stored in the is_uwufied column, named before it became a counter.
+    uwufiedMessagesLeft: integer("is_uwufied").notNull().default(0),
     // Last /beg and last /monster-time attempt. Each is allowed once per day in BOT_TIMEZONE.
     lastBeggedAt: timestamp("last_begged_at", { withTimezone: true }),
-    lastDrinkedAt: timestamp("last_drinked_at", { withTimezone: true }),
+    lastDrunkAt: timestamp("last_drinked_at", { withTimezone: true }),
   },
   (table) => [
     primaryKey({ columns: [table.guildId, table.userId] }),
@@ -58,7 +58,7 @@ export const userStats = pgTable(
     timesSlapped: integer("times_slapped").notNull().default(0),
     scannedThings: integer("scanned_things").notNull().default(0),
     activatedMines: integer("activated_mines").notNull().default(0),
-    monstersDrinked: integer("monsters_drinked").notNull().default(0),
+    monstersDrunk: integer("monsters_drinked").notNull().default(0),
   },
   (table) => [
     primaryKey({ columns: [table.guildId, table.userId] }),

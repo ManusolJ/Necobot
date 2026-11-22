@@ -1,4 +1,5 @@
 import { GuildMemberNotFound } from "@infrastructure/errors/discord.errors.js";
+import { BotPermissionsNotVerified } from "@infrastructure/errors/domain.errors.js";
 
 import type { ChatInputCommandInteraction } from "discord.js";
 
@@ -27,4 +28,15 @@ export function requireGuildMember(interaction: ChatInputCommandInteraction): {
   }
 
   return { guildId, member: interaction.member };
+}
+
+/** The bot's own member in this guild, for permission checks. Throws BotPermissionsNotVerified if unavailable. */
+export async function requireBotMember(interaction: ChatInputCommandInteraction): Promise<GuildMember> {
+  const bot = await interaction.guild?.members.fetchMe();
+
+  if (!bot) {
+    throw new BotPermissionsNotVerified();
+  }
+
+  return bot;
 }

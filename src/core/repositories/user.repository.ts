@@ -33,7 +33,7 @@ type GuildUserWrite = {
   stats?: RowWrite<typeof userStats> | undefined;
 };
 
-const STATS_COUNTERS = ["timesBegged", "timesSlapped", "scannedThings", "activatedMines", "monstersDrinked"] as const;
+const STATS_COUNTERS = ["timesBegged", "timesSlapped", "scannedThings", "activatedMines", "monstersDrunk"] as const;
 
 const GUILD_USER_COLUMNS = {
   guildId: userData.guildId,
@@ -44,15 +44,15 @@ const GUILD_USER_COLUMNS = {
   birthdayWarnedYear: userData.birthdayWarnedYear,
   excludedAt: userData.excludedAt,
   points: userState.points,
-  isUwufied: userState.isUwufied,
+  uwufiedMessagesLeft: userState.uwufiedMessagesLeft,
   lastBeggedAt: userState.lastBeggedAt,
-  lastDrinkedAt: userState.lastDrinkedAt,
+  lastDrunkAt: userState.lastDrunkAt,
   historicalPoints: userStats.historicalPoints,
   timesBegged: userStats.timesBegged,
   timesSlapped: userStats.timesSlapped,
   scannedThings: userStats.scannedThings,
   activatedMines: userStats.activatedMines,
-  monstersDrinked: userStats.monstersDrinked,
+  monstersDrunk: userStats.monstersDrunk,
 };
 
 function memberOf(table: UserTable, guildId: string, userId: string): SQL | undefined {
@@ -207,7 +207,7 @@ export async function setGuildUserUwufication(
   numberOfMessages: number,
   executor: DbExecutor = db,
 ): Promise<GuildUser | undefined> {
-  return writeGuildUser(guildId, userId, { state: { values: { isUwufied: numberOfMessages } } }, executor);
+  return writeGuildUser(guildId, userId, { state: { values: { uwufiedMessagesLeft: numberOfMessages } } }, executor);
 }
 
 /** Uses one uwufied message. Returns undefined when none were left. */
@@ -218,8 +218,8 @@ export async function consumeGuildUserUwufication(
 ): Promise<GuildUser | undefined> {
   const [consumed] = await executor
     .update(userState)
-    .set({ isUwufied: sql`${userState.isUwufied} - 1` })
-    .where(and(memberOf(userState, guildId, userId), gt(userState.isUwufied, 0)))
+    .set({ uwufiedMessagesLeft: sql`${userState.uwufiedMessagesLeft} - 1` })
+    .where(and(memberOf(userState, guildId, userId), gt(userState.uwufiedMessagesLeft, 0)))
     .returning({ userId: userState.userId });
 
   return consumed ? findGuildUser(guildId, userId, executor) : undefined;
@@ -233,7 +233,7 @@ export async function restoreGuildUserUwufication(
 ): Promise<GuildUser | undefined> {
   const [restored] = await executor
     .update(userState)
-    .set({ isUwufied: sql`${userState.isUwufied} + 1` })
+    .set({ uwufiedMessagesLeft: sql`${userState.uwufiedMessagesLeft} + 1` })
     .where(memberOf(userState, guildId, userId))
     .returning({ userId: userState.userId });
 
@@ -343,8 +343,8 @@ export async function claimGuildUserDailyDrink(
     userId,
     {
       state: {
-        values: { lastDrinkedAt: new Date() },
-        setWhere: notStampedSince(userState.lastDrinkedAt, startOfDay),
+        values: { lastDrunkAt: new Date() },
+        setWhere: notStampedSince(userState.lastDrunkAt, startOfDay),
       },
     },
     executor,
@@ -352,7 +352,7 @@ export async function claimGuildUserDailyDrink(
 }
 
 /** Overwrites the /monster-time stamp. Used to hand an attempt back. */
-export async function setGuildUserLastDrinkedAt(
+export async function setGuildUserLastDrunkAt(
   guildId: string,
   userId: string,
   at: Date | null,
@@ -360,7 +360,7 @@ export async function setGuildUserLastDrinkedAt(
 ): Promise<GuildUser | undefined> {
   const [updated] = await executor
     .update(userState)
-    .set({ lastDrinkedAt: at })
+    .set({ lastDrunkAt: at })
     .where(memberOf(userState, guildId, userId))
     .returning({ userId: userState.userId });
 
@@ -405,14 +405,14 @@ export async function recordMonsterDrink(
     userId,
     {
       state: {
-        values: { points: Math.max(0, pointsDelta), lastDrinkedAt: now },
-        set: { points: sql`${userState.points} + ${pointsDelta}`, lastDrinkedAt: now },
+        values: { points: Math.max(0, pointsDelta), lastDrunkAt: now },
+        set: { points: sql`${userState.points} + ${pointsDelta}`, lastDrunkAt: now },
       },
       stats: {
-        values: { historicalPoints: historicalGain, monstersDrinked: 1 },
+        values: { historicalPoints: historicalGain, monstersDrunk: 1 },
         set: {
           historicalPoints: sql`${userStats.historicalPoints} + ${historicalGain}`,
-          monstersDrinked: sql`${userStats.monstersDrinked} + 1`,
+          monstersDrunk: sql`${userStats.monstersDrunk} + 1`,
         },
       },
     },

@@ -9,10 +9,10 @@ import {
   recordMineHit,
   isUserExcluded,
   claimDailyDrink,
-  sumPointsToUser,
+  creditPoints,
   transferPoints,
   setUserExclusion,
-  grantPointsToUser,
+  grantPoints,
   releaseDailyDrink,
   subtractPointsFromUser,
   confiscatePointsPercent,
@@ -37,26 +37,26 @@ beforeEach(async () => {
 
 describe("point arithmetic", () => {
   it("creates a user on first credit", async () => {
-    expect((await sumPointsToUser(GUILD, USER, 50)).points).toBe(50);
+    expect((await creditPoints(GUILD, USER, 50)).points).toBe(50);
   });
 
   it("accumulates across credits", async () => {
-    await sumPointsToUser(GUILD, USER, 50);
-    expect((await sumPointsToUser(GUILD, USER, 25)).points).toBe(75);
+    await creditPoints(GUILD, USER, 50);
+    expect((await creditPoints(GUILD, USER, 25)).points).toBe(75);
   });
 
   it("deducts when the balance covers it", async () => {
-    await sumPointsToUser(GUILD, USER, 50);
+    await creditPoints(GUILD, USER, 50);
     expect((await subtractPointsFromUser(GUILD, USER, 30))?.points).toBe(20);
   });
 
   it("allows spending the balance down to exactly zero", async () => {
-    await sumPointsToUser(GUILD, USER, 50);
+    await creditPoints(GUILD, USER, 50);
     expect((await subtractPointsFromUser(GUILD, USER, 50))?.points).toBe(0);
   });
 
   it("refuses to deduct more than the balance", async () => {
-    await sumPointsToUser(GUILD, USER, 10);
+    await creditPoints(GUILD, USER, 10);
 
     expect(await subtractPointsFromUser(GUILD, USER, 11)).toBeUndefined();
     expect((await getGuildUser(GUILD, USER))?.points).toBe(10);
@@ -70,7 +70,7 @@ describe("point arithmetic", () => {
 describe("the split user rows", () => {
   // Reads join data, state and stats, so a member missing any of the three would vanish.
   it("creates the data, state and stats rows together on a member's first write", async () => {
-    await sumPointsToUser(GUILD, USER, 5);
+    await creditPoints(GUILD, USER, 5);
 
     const member = (table: typeof userData | typeof userState | typeof userStats) =>
       db
@@ -84,7 +84,7 @@ describe("the split user rows", () => {
   });
 
   it("keeps a balance and a lifetime counter in their own tables", async () => {
-    await grantPointsToUser(GUILD, USER, 7);
+    await grantPoints(GUILD, USER, 7);
 
     const [state] = await db.select().from(userState).where(eq(userState.userId, USER));
     const [stats] = await db.select().from(userStats).where(eq(userStats.userId, USER));
@@ -96,14 +96,14 @@ describe("the split user rows", () => {
 
 describe("transferPoints", () => {
   it("moves the amount and reports the sender's new balance", async () => {
-    await sumPointsToUser(GUILD, USER, 50);
+    await creditPoints(GUILD, USER, 50);
 
     expect((await transferPoints(GUILD, USER, "friend", 20))?.points).toBe(30);
     expect((await getGuildUser(GUILD, "friend"))?.points).toBe(20);
   });
 
   it("writes nothing when the sender cannot cover it", async () => {
-    await sumPointsToUser(GUILD, USER, 10);
+    await creditPoints(GUILD, USER, 10);
 
     expect(await transferPoints(GUILD, USER, "friend", 20)).toBeUndefined();
     expect((await getGuildUser(GUILD, USER))?.points).toBe(10);
@@ -112,7 +112,7 @@ describe("transferPoints", () => {
 
   // A transfer is not a grant, so the receiver's lifetime total must not move.
   it("does not count towards the receiver's historical points", async () => {
-    await sumPointsToUser(GUILD, USER, 50);
+    await creditPoints(GUILD, USER, 50);
     await transferPoints(GUILD, USER, "friend", 20);
 
     expect((await getGuildUser(GUILD, "friend"))?.historicalPoints).toBe(0);
@@ -136,26 +136,26 @@ describe("recordMineHit", () => {
   });
 
   it("subtracts from an existing balance", async () => {
-    await sumPointsToUser(GUILD, USER, 80);
+    await creditPoints(GUILD, USER, 80);
     expect((await recordMineHit(GUILD, USER, 50)).points).toBe(30);
   });
 
   // Intended: penalties are debt. Only a first-time user is clamped (see above); an existing
   // balance may go negative and stays there until the user earns it back.
   it("lets an existing user go into debt", async () => {
-    await sumPointsToUser(GUILD, USER, 10);
+    await creditPoints(GUILD, USER, 10);
     expect((await recordMineHit(GUILD, USER, 50)).points).toBe(-40);
   });
 
   it("blocks spending while in debt", async () => {
-    await sumPointsToUser(GUILD, USER, 10);
+    await creditPoints(GUILD, USER, 10);
     await recordMineHit(GUILD, USER, 50);
 
     expect(await subtractPointsFromUser(GUILD, USER, 1)).toBeUndefined();
   });
 
   it("counts the hit even when no points are taken", async () => {
-    await sumPointsToUser(GUILD, USER, 80);
+    await creditPoints(GUILD, USER, 80);
     const user = await recordMineHit(GUILD, USER, 0);
 
     expect(user.points).toBe(80);
@@ -188,13 +188,13 @@ describe("recordDrink", () => {
 
     expect(user.points).toBe(15);
     expect(user.historicalPoints).toBe(15);
-    expect(user.monstersDrinked).toBe(1);
-    expect(user.lastDrinkedAt).toBeInstanceOf(Date);
+    expect(user.monstersDrunk).toBe(1);
+    expect(user.lastDrunkAt).toBeInstanceOf(Date);
   });
 
   // Intended: a weekday drink is a penalty and may overdraw an existing balance.
   it("lets a weekday drink overdraw an existing balance", async () => {
-    await sumPointsToUser(GUILD, USER, 3);
+    await creditPoints(GUILD, USER, 3);
     const user = await recordDrink(GUILD, USER, -15);
 
     expect(user.points).toBe(-12);
@@ -202,10 +202,10 @@ describe("recordDrink", () => {
   });
 });
 
-describe("grantPointsToUser", () => {
+describe("grantPoints", () => {
   it("counts a grant towards historical points, unlike a plain credit", async () => {
-    await sumPointsToUser(GUILD, USER, 10);
-    const user = await grantPointsToUser(GUILD, USER, 5);
+    await creditPoints(GUILD, USER, 10);
+    const user = await grantPoints(GUILD, USER, 5);
 
     expect(user.points).toBe(15);
     expect(user.historicalPoints).toBe(5);
@@ -215,7 +215,7 @@ describe("grantPointsToUser", () => {
 async function stampDrink(userId: string, at: Date | null): Promise<void> {
   await db
     .update(userState)
-    .set({ lastDrinkedAt: at })
+    .set({ lastDrunkAt: at })
     .where(and(eq(userState.guildId, GUILD), eq(userState.userId, userId)));
 }
 
@@ -231,7 +231,7 @@ const YESTERDAY = new Date(Date.now() - 36 * 60 * 60 * 1_000);
 describe("claimDailyDrink", () => {
   it("claims for a first-time user and reports no previous stamp", async () => {
     expect(await claimDailyDrink(GUILD, USER)).toEqual({ previous: null });
-    expect((await getGuildUser(GUILD, USER))?.lastDrinkedAt).toBeInstanceOf(Date);
+    expect((await getGuildUser(GUILD, USER))?.lastDrunkAt).toBeInstanceOf(Date);
   });
 
   // The whole point of the claim: the second call must lose even before any slow work happens.
@@ -243,14 +243,14 @@ describe("claimDailyDrink", () => {
 
   // timestamptz keeps microseconds, so the stamp comes back exactly as written.
   it("allows a claim when the last drink was before today", async () => {
-    await sumPointsToUser(GUILD, USER, 0);
+    await creditPoints(GUILD, USER, 0);
     await stampDrink(USER, YESTERDAY);
 
     expect((await claimDailyDrink(GUILD, USER))?.previous?.getTime()).toBe(YESTERDAY.getTime());
   });
 
   it("hands the attempt back when released", async () => {
-    await sumPointsToUser(GUILD, USER, 0);
+    await creditPoints(GUILD, USER, 0);
     await stampDrink(USER, YESTERDAY);
 
     const claim = await claimDailyDrink(GUILD, USER);
@@ -267,7 +267,7 @@ describe("claimDailyBeg", () => {
   });
 
   it("allows a claim when the last beg was before today", async () => {
-    await sumPointsToUser(GUILD, USER, 0);
+    await creditPoints(GUILD, USER, 0);
     await stampBeg(USER, YESTERDAY);
 
     expect(await claimDailyBeg(GUILD, USER)).toBe(true);
@@ -276,7 +276,7 @@ describe("claimDailyBeg", () => {
 
 describe("confiscatePointsPercent", () => {
   it("takes the rounded-down share and reports it", async () => {
-    await sumPointsToUser(GUILD, USER, 101);
+    await creditPoints(GUILD, USER, 101);
     const result = await confiscatePointsPercent(GUILD, USER, 0.5);
 
     expect(result?.taken).toBe(50);
@@ -284,7 +284,7 @@ describe("confiscatePointsPercent", () => {
   });
 
   it("declines when the user has nothing", async () => {
-    await sumPointsToUser(GUILD, USER, 0);
+    await creditPoints(GUILD, USER, 0);
     expect(await confiscatePointsPercent(GUILD, USER, 0.5)).toBeUndefined();
   });
 
@@ -293,12 +293,12 @@ describe("confiscatePointsPercent", () => {
   });
 
   it("declines when the share rounds down to nothing", async () => {
-    await sumPointsToUser(GUILD, USER, 1);
+    await creditPoints(GUILD, USER, 1);
     expect(await confiscatePointsPercent(GUILD, USER, 0.4)).toBeUndefined();
   });
 
   it("never leaves a negative balance, even for a percent above one", async () => {
-    await sumPointsToUser(GUILD, USER, 100);
+    await creditPoints(GUILD, USER, 100);
     await confiscatePointsPercent(GUILD, USER, 2);
 
     expect((await getGuildUser(GUILD, USER))?.points).toBeGreaterThanOrEqual(0);
@@ -319,7 +319,7 @@ describe("exclusion", () => {
   });
 
   it("keeps the balance intact across exclusion", async () => {
-    await sumPointsToUser(GUILD, USER, 40);
+    await creditPoints(GUILD, USER, 40);
     await setUserExclusion(GUILD, USER, true);
 
     expect((await getGuildUser(GUILD, USER))?.points).toBe(40);

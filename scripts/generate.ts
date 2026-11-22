@@ -1,4 +1,4 @@
-import type { PieceType } from "@shared/types/piece.type.js";
+import type { PieceType } from "./types/piece.type.js";
 
 import { generatePiece, missingNameUsage, parseArgs, PIECE_TYPES, readStringFlag } from "./generator.js";
 

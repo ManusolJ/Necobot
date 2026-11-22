@@ -20,7 +20,7 @@ const SESSION_ID = 7;
 
 const getGuildUser = vi.hoisted(() => vi.fn());
 const isUserExcluded = vi.hoisted(() => vi.fn());
-const grantPointsToUser = vi.hoisted(() => vi.fn());
+const grantPoints = vi.hoisted(() => vi.fn());
 const getGuildSettings = vi.hoisted(() => vi.fn());
 const botCanSendMessagesInChannel = vi.hoisted(() => vi.fn());
 const openDuel = vi.hoisted(() => vi.fn());
@@ -32,10 +32,11 @@ const settleDuelDraw = vi.hoisted(() => vi.fn());
 const settleDuelAbandoned = vi.hoisted(() => vi.fn());
 const channelFetch = vi.hoisted(() => vi.fn());
 
-vi.mock("@core/services/user.service.js", () => ({ getGuildUser, isUserExcluded, grantPointsToUser }));
+vi.mock("@core/services/user.service.js", () => ({ getGuildUser, isUserExcluded, grantPoints }));
 vi.mock("@core/services/guild.service.js", () => ({ getGuildSettings }));
 vi.mock("@shared/utils/verify-bot-permissions.util.js", () => ({ botCanSendMessagesInChannel }));
-vi.mock("@shared/utils/guild-context.util.js", () => ({
+vi.mock("@shared/utils/guild-context.util.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   requireGuildMember: () => ({ guildId: GUILD, member: { id: CHALLENGER, displayName: "Retador" } }),
 }));
 vi.mock("@features/duel/duel.service.js", async (importOriginal) => ({
@@ -147,7 +148,7 @@ beforeEach(() => {
 
   getGuildUser.mockReset().mockResolvedValue({ points: 100 });
   isUserExcluded.mockReset().mockResolvedValue(false);
-  grantPointsToUser.mockReset().mockResolvedValue({ points: 101 });
+  grantPoints.mockReset().mockResolvedValue({ points: 101 });
   getGuildSettings.mockReset().mockResolvedValue({ mainChannelId: MAIN_CHANNEL });
   botCanSendMessagesInChannel.mockReset().mockReturnValue(true);
   openDuel.mockReset().mockResolvedValue({ id: SESSION_ID });
@@ -180,7 +181,7 @@ describe("DuelCommand versus the bot", () => {
     lastCollector().collect(button);
     await flush();
 
-    expect(grantPointsToUser).toHaveBeenCalledWith(GUILD, CHALLENGER, DUEL_VS_BOT_REWARD);
+    expect(grantPoints).toHaveBeenCalledWith(GUILD, CHALLENGER, DUEL_VS_BOT_REWARD);
     expect(button.update).toHaveBeenCalledOnce();
   });
 
@@ -191,7 +192,7 @@ describe("DuelCommand versus the bot", () => {
     lastCollector().collect(press(CHALLENGER, "duel-scissors"));
     await flush();
 
-    expect(grantPointsToUser).not.toHaveBeenCalled();
+    expect(grantPoints).not.toHaveBeenCalled();
   });
 
   // Picking the bot itself as the opponent is the same as leaving the option empty.
@@ -202,7 +203,7 @@ describe("DuelCommand versus the bot", () => {
     await flush();
 
     expect(openDuel).not.toHaveBeenCalled();
-    expect(grantPointsToUser).toHaveBeenCalledOnce();
+    expect(grantPoints).toHaveBeenCalledOnce();
   });
 
   // Only the player who started the duel may answer it.
@@ -214,7 +215,7 @@ describe("DuelCommand versus the bot", () => {
     await flush();
 
     expect(button.reply).toHaveBeenCalledWith(expect.objectContaining({ content: DUEL_NOT_FOR_YOU }));
-    expect(grantPointsToUser).not.toHaveBeenCalled();
+    expect(grantPoints).not.toHaveBeenCalled();
   });
 
   // Timeout: the message is closed and nothing is paid.
@@ -225,7 +226,7 @@ describe("DuelCommand versus the bot", () => {
     await flush();
 
     expect(interactionEditReply).toHaveBeenCalledWith(expect.objectContaining({ components: [] }));
-    expect(grantPointsToUser).not.toHaveBeenCalled();
+    expect(grantPoints).not.toHaveBeenCalled();
   });
 
   // Regression: the reward was granted before the collector stopped, so a double click paid twice.
@@ -236,7 +237,7 @@ describe("DuelCommand versus the bot", () => {
     lastCollector().collect(press(CHALLENGER, "duel-paper"));
     await flush();
 
-    expect(grantPointsToUser).toHaveBeenCalledOnce();
+    expect(grantPoints).toHaveBeenCalledOnce();
   });
 });
 

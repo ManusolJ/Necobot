@@ -1,7 +1,7 @@
+import type { ChatMessage } from "@infrastructure/ai/chat-message.type.js";
+
 import { requestChatCompletion } from "@infrastructure/ai/ollama.client.js";
 import { AI_MODEL_NAME, AI_KEEP_ALIVE, AI_MAX_REPLY_TOKENS } from "@infrastructure/ai/ollama.constants.js";
-
-import type { ChatMessage } from "@shared/types/chat-message.type.js";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

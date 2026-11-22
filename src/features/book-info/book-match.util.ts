@@ -1,6 +1,7 @@
-import type { BookVolume } from "@shared/types/book-volume.type.js";
-import type { BookRequest } from "@shared/types/book-request.type.js";
-import type { EditionPick } from "@shared/types/edition-pick.type.js";
+import type { BookVolume } from "@infrastructure/books/book-volume.type.js";
+
+import type { BookRequest } from "./book-request.type.js";
+import type { EditionPick } from "./edition-pick.type.js";
 
 import {
   BOOK_MIN_LANGUAGE_HITS,

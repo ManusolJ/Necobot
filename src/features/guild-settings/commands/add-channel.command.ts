@@ -1,8 +1,8 @@
-import { BotPermissionNotEnough, BotPermissionsNotVerified } from "@infrastructure/errors/domain.errors.js";
+import { BotPermissionNotEnough } from "@infrastructure/errors/domain.errors.js";
 
 import { registerGuildChannel } from "@core/services/guild.service.js";
 
-import { requireGuildId } from "@shared/utils/guild-context.util.js";
+import { requireGuildId, requireBotMember } from "@shared/utils/guild-context.util.js";
 import { botCanSendMessagesInChannel } from "@shared/utils/verify-bot-permissions.util.js";
 
 import { CHANNEL_PURPOSES } from "../guild-settings.constants.js";
@@ -46,17 +46,13 @@ export class AddChannelCommand extends Command {
   }
 
   public override async chatInputRun(interaction: ChatInputCommandInteraction): Promise<void> {
-    const bot = await interaction.guild?.members.fetchMe();
+    const bot = await requireBotMember(interaction);
     const channel = interaction.options.getChannel("channel", true, [ChannelType.GuildText]);
     const purpose = CHANNEL_PURPOSES.find((choice) => choice.value === interaction.options.getString("purpose", true));
 
     if (!purpose) {
       await interaction.reply({ content: "Esa función de canal no existe.", flags: MessageFlags.Ephemeral });
       return;
-    }
-
-    if (!bot) {
-      throw new BotPermissionsNotVerified();
     }
 
     if (!botCanSendMessagesInChannel(bot, channel)) {

@@ -18,19 +18,12 @@ import { Events, Listener } from "@sapphire/framework";
 
 const lastRequestAt = new Map<string, number>();
 
-const mentionPatterns = new Map<string, RegExp>();
-
 const inFlightChannels = new Set<string>();
 
 const CONTROL_TOKEN_PATTERN = /<\|[^|>]{1,32}\|>/gu;
 
 function mentionPattern(botId: string): RegExp {
-  let pattern = mentionPatterns.get(botId);
-  if (!pattern) {
-    pattern = new RegExp(`<@!?${botId}>`, "gu");
-    mentionPatterns.set(botId, pattern);
-  }
-  return pattern;
+  return new RegExp(`<@!?${botId}>`, "gu");
 }
 
 /** Removes model control tokens such as <|im_start|> that a user could type to break the prompt. */

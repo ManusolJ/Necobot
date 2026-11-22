@@ -1,4 +1,4 @@
-import { getGuildUser, sumPointsToUser } from "@core/services/user.service.js";
+import { getGuildUser, creditPoints } from "@core/services/user.service.js";
 import { findGameSession, findOpenGameSessions } from "@core/repositories/game-session.repository.js";
 import {
   openGameSession,
@@ -41,8 +41,8 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetDatabase();
   await seedGuild(GUILD);
-  await sumPointsToUser(GUILD, CHALLENGER, 100);
-  await sumPointsToUser(GUILD, CHALLENGED, 100);
+  await creditPoints(GUILD, CHALLENGER, 100);
+  await creditPoints(GUILD, CHALLENGED, 100);
 });
 
 describe("openGameSession", () => {
@@ -85,7 +85,7 @@ describe("stakeChallenged", () => {
 
   it("refuses when the challenged player cannot cover the stake", async () => {
     const id = await open();
-    await sumPointsToUser(GUILD, CHALLENGED, -90);
+    await creditPoints(GUILD, CHALLENGED, -90);
 
     expect(await stakeChallenged(id, STAKE)).toBe(false);
     expect(await points(CHALLENGED)).toBe(10);

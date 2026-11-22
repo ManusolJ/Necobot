@@ -1,10 +1,10 @@
 import { env } from "@infrastructure/config/env.config.js";
 import { logger } from "@infrastructure/config/logger.config.js";
 
-import type { BookVolume } from "@shared/types/book-volume.type.js";
-import type { GoogleBooksVolume } from "@shared/types/google-books-volume.type.js";
-import type { GoogleBooksResponse } from "@shared/types/google-books-response.type.js";
-import type { GoogleBooksVolumeInfo } from "@shared/types/google-books-volume-info.type.js";
+import type { BookVolume } from "./book-volume.type.js";
+import type { GoogleBooksVolume } from "./google-books-volume.type.js";
+import type { GoogleBooksResponse } from "./google-books-response.type.js";
+import type { GoogleBooksVolumeInfo } from "./google-books-volume-info.type.js";
 
 import {
   GOOGLE_BOOKS_FIELDS,

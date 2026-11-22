@@ -6,9 +6,10 @@ import {
   attachGameSessionMessage,
 } from "@core/services/game-session.service.js";
 
-import type { RpsChoice } from "@shared/types/rps-choice.type.js";
-import type { RpsOutcome } from "@shared/types/rps-outcome.type.js";
 import type { GameSession } from "@shared/types/game-session.type.js";
+
+import type { RpsChoice } from "./rps-choice.type.js";
+import type { RpsOutcome } from "./rps-outcome.type.js";
 
 export const RPS_CHOICES: readonly RpsChoice[] = ["rock", "paper", "scissors"];
 

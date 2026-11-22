@@ -1,12 +1,5 @@
-import { logger } from "@infrastructure/config/logger.config.js";
-import { TargetIsExcluded } from "@infrastructure/errors/domain.errors.js";
-
-import {
-  isUserExcluded,
-  sumPointsToUser,
-  setUserUwufication,
-  subtractPointsFromUser,
-} from "@core/services/user.service.js";
+import { setUserUwufication } from "@core/services/user.service.js";
+import { payForAction } from "@core/services/paid-action.service.js";
 
 import { pickRandom } from "@shared/utils/pick-random.util.js";
 import { formatMessage } from "@shared/utils/format-message.util.js";
@@ -29,7 +22,7 @@ export class UwufierCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {
       ...options,
-      preconditions: ["GuildConfigured", "NotExcluded", "NotABot"],
+      preconditions: ["GuildConfigured", "NotExcluded", "NotABot", "NotExcludedTarget"],
     });
   }
 
@@ -50,18 +43,7 @@ export class UwufierCommand extends Command {
     const target = interaction.options.getUser("user", true);
     const { guildId, member } = requireGuildMember(interaction);
 
-    if (await isUserExcluded(guildId, target.id)) {
-      throw new TargetIsExcluded(guildId, target.id);
-    }
-
-    const charged = await subtractPointsFromUser(guildId, member.id, UWUFY_COST);
-
-    if (!charged) {
-      await interaction.reply({ content: UWUFY_NO_POINTS, flags: MessageFlags.Ephemeral });
-      return;
-    }
-
-    try {
+    const outcome = await payForAction(guildId, member.id, UWUFY_COST, async () => {
       await setUserUwufication(guildId, target.id, UWUFY_MESSAGE_COUNT);
 
       await interaction.reply({
@@ -72,21 +54,10 @@ export class UwufierCommand extends Command {
         allowedMentions: { users: [target.id] },
         flags: MessageFlags.Ephemeral,
       });
-    } catch (error) {
-      await this.refund(guildId, member.id);
-      logger.error(
-        { err: error, guildId, userId: member.id, targetId: target.id },
-        "Uwufication failed after charging; points refunded",
-      );
-      throw error;
-    }
-  }
+    });
 
-  private async refund(guildId: string, userId: string): Promise<void> {
-    try {
-      await sumPointsToUser(guildId, userId, UWUFY_COST);
-    } catch (error) {
-      logger.error({ err: error, guildId, userId }, "Failed to refund a uwufication that did not go through");
+    if (!outcome.paid) {
+      await interaction.reply({ content: UWUFY_NO_POINTS, flags: MessageFlags.Ephemeral });
     }
   }
 }

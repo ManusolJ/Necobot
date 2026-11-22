@@ -1,5 +1,6 @@
-import type { BookVolume } from "@shared/types/book-volume.type.js";
-import type { BookRequest } from "@shared/types/book-request.type.js";
+import type { BookVolume } from "@infrastructure/books/book-volume.type.js";
+
+import type { BookRequest } from "@features/book-info/book-request.type.js";
 
 import {
   pickEdition,

@@ -1,10 +1,10 @@
-import type { CommandGroup } from "@shared/types/command-group.type.js";
-
 import { SLAP_COST } from "@features/slap/slap.constants.js";
 import { SPEAK_COST } from "@features/voice/voice.constants.js";
 import { MINE_COST } from "@features/minefield/minefield.constants.js";
 import { UWUFY_COST, UWUFY_MESSAGE_COUNT } from "@features/uwufier/uwufier.constants.js";
 import { PUNISH_PERCENT, CLEANUP_MESSAGE_COUNT } from "@features/moderation/moderation.constants.js";
+
+import type { CommandGroup } from "./command-group.type.js";
 
 export const INFO_EMBED_TITLE = "Mis comandos";
 

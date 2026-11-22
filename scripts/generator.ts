@@ -1,7 +1,7 @@
-import type { PieceType } from "@shared/types/piece.type.js";
-import type { ParsedArgs } from "@shared/types/parsed-args.type.js";
-import type { GeneratedPiece } from "@shared/types/generated-piece.type.js";
-import type { GenerateOptions } from "@shared/types/generation-options.type.js";
+import type { PieceType } from "./types/piece.type.js";
+import type { ParsedArgs } from "./types/parsed-args.type.js";
+import type { GeneratedPiece } from "./types/generated-piece.type.js";
+import type { GenerateOptions } from "./types/generation-options.type.js";
 
 export const PIECE_TYPES: readonly PieceType[] = ["command", "listener", "precondition"];
 

@@ -1,5 +1,3 @@
-import { TargetIsExcluded } from "@infrastructure/errors/domain.errors.js";
-
 import { UWUFY_NO_POINTS } from "@features/uwufier/uwufier.messages.js";
 import { UWUFY_COST, UWUFY_MESSAGE_COUNT } from "@features/uwufier/uwufier.constants.js";
 
@@ -13,13 +11,13 @@ const BUYER = "buyer-1";
 const TARGET = "target-1";
 
 const isUserExcluded = vi.hoisted(() => vi.fn());
-const sumPointsToUser = vi.hoisted(() => vi.fn());
+const creditPoints = vi.hoisted(() => vi.fn());
 const setUserUwufication = vi.hoisted(() => vi.fn());
 const subtractPointsFromUser = vi.hoisted(() => vi.fn());
 
 vi.mock("@core/services/user.service.js", () => ({
   isUserExcluded,
-  sumPointsToUser,
+  creditPoints,
   setUserUwufication,
   subtractPointsFromUser,
 }));
@@ -55,8 +53,8 @@ function replyPayload(): Reply {
 
 beforeEach(() => {
   isUserExcluded.mockReset().mockReturnValue(false);
-  sumPointsToUser.mockReset().mockReturnValue({ userId: BUYER });
-  setUserUwufication.mockReset().mockReturnValue({ userId: TARGET, isUwufied: UWUFY_MESSAGE_COUNT });
+  creditPoints.mockReset().mockReturnValue({ userId: BUYER });
+  setUserUwufication.mockReset().mockReturnValue({ userId: TARGET, uwufiedMessagesLeft: UWUFY_MESSAGE_COUNT });
   subtractPointsFromUser.mockReset().mockReturnValue({ userId: BUYER, points: 10 });
   reply = vi.fn().mockResolvedValue(undefined);
   vi.spyOn(Math, "random").mockReturnValue(0);
@@ -92,15 +90,6 @@ describe("UwufierCommand", () => {
     expect(replyPayload().content).not.toContain("{count}");
   });
 
-  // Error handling: an excluded target is refused before the buyer is charged anything.
-  it("throws for an excluded target without charging", async () => {
-    isUserExcluded.mockResolvedValue(true);
-
-    await expect(command.chatInputRun(stubInteraction())).rejects.toThrow(TargetIsExcluded);
-    expect(subtractPointsFromUser).not.toHaveBeenCalled();
-    expect(setUserUwufication).not.toHaveBeenCalled();
-  });
-
   // Edge case: a buyer who cannot pay gets a private refusal and nothing is applied.
   it("refuses privately when the buyer cannot pay", async () => {
     subtractPointsFromUser.mockResolvedValue(undefined);
@@ -118,7 +107,7 @@ describe("UwufierCommand", () => {
     setUserUwufication.mockRejectedValue(failure);
 
     await expect(command.chatInputRun(stubInteraction())).rejects.toThrow(failure);
-    expect(sumPointsToUser).toHaveBeenCalledWith(GUILD, BUYER, UWUFY_COST);
+    expect(creditPoints).toHaveBeenCalledWith(GUILD, BUYER, UWUFY_COST);
     expect(reply).not.toHaveBeenCalled();
   });
 
@@ -128,14 +117,14 @@ describe("UwufierCommand", () => {
     reply.mockRejectedValue(failure);
 
     await expect(command.chatInputRun(stubInteraction())).rejects.toThrow(failure);
-    expect(sumPointsToUser).toHaveBeenCalledWith(GUILD, BUYER, UWUFY_COST);
+    expect(creditPoints).toHaveBeenCalledWith(GUILD, BUYER, UWUFY_COST);
   });
 
   // Error handling: a broken refund must not replace the real error with a misleading one.
   it("still reports the original error when the refund itself fails", async () => {
     const failure = new Error("db is down");
     setUserUwufication.mockRejectedValue(failure);
-    sumPointsToUser.mockRejectedValue(new Error("refund exploded"));
+    creditPoints.mockRejectedValue(new Error("refund exploded"));
 
     await expect(command.chatInputRun(stubInteraction())).rejects.toThrow(failure);
   });
@@ -144,13 +133,13 @@ describe("UwufierCommand", () => {
   it("does not refund on the happy path", async () => {
     await command.chatInputRun(stubInteraction());
 
-    expect(sumPointsToUser).not.toHaveBeenCalled();
+    expect(creditPoints).not.toHaveBeenCalled();
   });
 
   // The command is only usable behind the guards that make its assumptions hold.
-  it("runs behind the guild, exclusion and bot preconditions", () => {
+  it("runs behind the guild, exclusion, bot and excluded-target preconditions", () => {
     const names = command.preconditions.entries.map((entry) => (entry as unknown as { name: string }).name);
 
-    expect(names).toEqual(["GuildConfigured", "NotExcluded", "NotABot"]);
+    expect(names).toEqual(["GuildConfigured", "NotExcluded", "NotABot", "NotExcludedTarget"]);
   });
 });

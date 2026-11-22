@@ -1,6 +1,7 @@
-import type { BookVolume } from "@shared/types/book-volume.type.js";
-import type { BookDetails } from "@shared/types/book-details.type.js";
-import type { WorkSummary } from "@shared/types/work-summary.type.js";
+import type { BookVolume } from "@infrastructure/books/book-volume.type.js";
+import type { WorkSummary } from "@infrastructure/wikipedia/work-summary.type.js";
+
+import type { BookDetails } from "@features/book-info/book-details.type.js";
 
 import { BOOK_SYNOPSIS_MAX_LENGTH } from "@features/book-info/book-info.constants.js";
 import {

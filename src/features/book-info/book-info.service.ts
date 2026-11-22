@@ -1,16 +1,17 @@
+import type { BookVolume } from "@infrastructure/books/book-volume.type.js";
+import type { WorkSummary } from "@infrastructure/wikipedia/work-summary.type.js";
+
 import { searchVolumes } from "@infrastructure/books/google-books.client.js";
 import { fetchWorkSummary } from "@infrastructure/wikipedia/wikipedia.client.js";
 
-import type { BookLookup } from "@shared/types/book-lookup.type.js";
-import type { BookVolume } from "@shared/types/book-volume.type.js";
-import type { BookDetails } from "@shared/types/book-details.type.js";
-import type { BookRequest } from "@shared/types/book-request.type.js";
-import type { WorkSummary } from "@shared/types/work-summary.type.js";
-import type { EditionPick } from "@shared/types/edition-pick.type.js";
-import type { BookSynopsis } from "@shared/types/book-synopsis.type.js";
-
 import { EMBED_COLOR } from "@shared/consts/branding.constants.js";
 import { formatMessage } from "@shared/utils/format-message.util.js";
+
+import type { BookLookup } from "./book-lookup.type.js";
+import type { BookDetails } from "./book-details.type.js";
+import type { BookRequest } from "./book-request.type.js";
+import type { EditionPick } from "./edition-pick.type.js";
+import type { BookSynopsis } from "./book-synopsis.type.js";
 
 import {
   BOOK_CATEGORY_LIMIT,

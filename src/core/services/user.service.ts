@@ -16,7 +16,7 @@ import {
   restoreGuildUserUwufication,
   claimGuildUserDailyBeg,
   claimGuildUserDailyDrink,
-  setGuildUserLastDrinkedAt,
+  setGuildUserLastDrunkAt,
   claimGuildUserBirthdayWarning,
 } from "@core/repositories/user.repository.js";
 
@@ -26,11 +26,19 @@ import type { GuildUser } from "@shared/types/guild-user.type.js";
 import { nowInBotZone } from "@shared/utils/calendar.util.js";
 
 // Point functions:
-// - grantPointsToUser: a reward from the bot; counts as historical points.
-// - sumPointsToUser: a plain credit (refunds, payouts); not counted.
+// - grantPoints: a reward from the bot; counts as historical points.
+// - creditPoints: a plain credit (refunds, payouts); not counted.
 // - subtractPointsFromUser: takes points only if the balance covers them.
 // - recordX: applies a feature's points and bumps its counter on /profile.
 // Functions that return a member throw GuildUserPersistError when the write returned nothing.
+
+function orThrow(result: GuildUser | undefined, guildId: string, userId: string): GuildUser {
+  if (!result) {
+    throw new GuildUserPersistError(guildId, userId);
+  }
+
+  return result;
+}
 
 export async function getGuildUser(guildId: string, userId: string): Promise<GuildUser | undefined> {
   return findGuildUser(guildId, userId);
@@ -41,17 +49,11 @@ export async function isUserExcluded(guildId: string, userId: string): Promise<b
 }
 
 export async function isUserUwufied(guildId: string, userId: string): Promise<boolean> {
-  return ((await findGuildUser(guildId, userId))?.isUwufied ?? 0) > 0;
+  return ((await findGuildUser(guildId, userId))?.uwufiedMessagesLeft ?? 0) > 0;
 }
 
 export async function setUserExclusion(guildId: string, userId: string, excluded: boolean): Promise<GuildUser> {
-  const result = await setGuildUserExclusion(guildId, userId, excluded ? new Date() : null);
-
-  if (!result) {
-    throw new GuildUserPersistError(guildId, userId);
-  }
-
-  return result;
+  return orThrow(await setGuildUserExclusion(guildId, userId, excluded ? new Date() : null), guildId, userId);
 }
 
 export async function setUserUwufication(
@@ -59,13 +61,7 @@ export async function setUserUwufication(
   userId: string,
   numberOfMessages: number,
 ): Promise<GuildUser> {
-  const result = await setGuildUserUwufication(guildId, userId, numberOfMessages);
-
-  if (!result) {
-    throw new GuildUserPersistError(guildId, userId);
-  }
-
-  return result;
+  return orThrow(await setGuildUserUwufication(guildId, userId, numberOfMessages), guildId, userId);
 }
 
 export async function consumeUwufiedMessage(guildId: string, userId: string): Promise<boolean> {
@@ -77,13 +73,7 @@ export async function restoreUwufiedMessage(guildId: string, userId: string): Pr
 }
 
 export async function setUserBirthday(guildId: string, userId: string, birthday: Birthday): Promise<GuildUser> {
-  const result = await setGuildUserBirthday(guildId, userId, birthday);
-
-  if (!result) {
-    throw new GuildUserPersistError(guildId, userId);
-  }
-
-  return result;
+  return orThrow(await setGuildUserBirthday(guildId, userId, birthday), guildId, userId);
 }
 
 export async function getUsersWithBirthday(keys: readonly Birthday[]): Promise<GuildUser[]> {
@@ -107,30 +97,22 @@ export async function claimBirthdayWarning(guildId: string, userId: string, year
 
 /** Takes the penalty, which may leave the balance negative, and counts the mine. */
 export async function recordMineHit(guildId: string, userId: string, pointPenalty: number): Promise<GuildUser> {
-  const result = await applyGuildUserDelta({
+  return orThrow(
+    await applyGuildUserDelta({
+      guildId,
+      userId,
+      deltas: {
+        points: -pointPenalty,
+        activatedMines: 1,
+      },
+    }),
     guildId,
     userId,
-    deltas: {
-      points: -pointPenalty,
-      activatedMines: 1,
-    },
-  });
-
-  if (!result) {
-    throw new GuildUserPersistError(guildId, userId);
-  }
-
-  return result;
+  );
 }
 
 export async function recordBeg(guildId: string, userId: string, pointsEarned: number): Promise<GuildUser> {
-  const result = await recordBegAttempt({ guildId, userId, pointsEarned });
-
-  if (!result) {
-    throw new GuildUserPersistError(guildId, userId);
-  }
-
-  return result;
+  return orThrow(await recordBegAttempt({ guildId, userId, pointsEarned }), guildId, userId);
 }
 
 /** Midnight in BOT_TIMEZONE. Daily cooldowns reset then. */
@@ -143,14 +125,14 @@ function startOfToday(): Date {
  * today was already used.
  */
 export async function claimDailyDrink(guildId: string, userId: string): Promise<{ previous: Date | null } | undefined> {
-  const previous = (await findGuildUser(guildId, userId))?.lastDrinkedAt ?? null;
+  const previous = (await findGuildUser(guildId, userId))?.lastDrunkAt ?? null;
 
   return (await claimGuildUserDailyDrink(guildId, userId, startOfToday())) ? { previous } : undefined;
 }
 
 /** Hands today's attempt back by restoring the previous stamp. */
 export async function releaseDailyDrink(guildId: string, userId: string, previous: Date | null): Promise<void> {
-  await setGuildUserLastDrinkedAt(guildId, userId, previous);
+  await setGuildUserLastDrunkAt(guildId, userId, previous);
 }
 
 /** Claims today's beg attempt. False means the user already begged today. */
@@ -159,45 +141,35 @@ export async function claimDailyBeg(guildId: string, userId: string): Promise<bo
 }
 
 export async function recordDrink(guildId: string, userId: string, pointsDelta: number): Promise<GuildUser> {
-  const result = await recordMonsterDrink({ guildId, userId, pointsDelta });
-
-  if (!result) {
-    throw new GuildUserPersistError(guildId, userId);
-  }
-
-  return result;
+  return orThrow(await recordMonsterDrink({ guildId, userId, pointsDelta }), guildId, userId);
 }
 
 export async function recordScan(guildId: string, userId: string): Promise<GuildUser> {
-  const result = await applyGuildUserDelta({
+  return orThrow(
+    await applyGuildUserDelta({
+      guildId,
+      userId,
+      deltas: {
+        scannedThings: 1,
+      },
+    }),
     guildId,
     userId,
-    deltas: {
-      scannedThings: 1,
-    },
-  });
-
-  if (!result) {
-    throw new GuildUserPersistError(guildId, userId);
-  }
-
-  return result;
+  );
 }
 
 export async function recordSlap(guildId: string, userId: string): Promise<GuildUser> {
-  const result = await applyGuildUserDelta({
+  return orThrow(
+    await applyGuildUserDelta({
+      guildId,
+      userId,
+      deltas: {
+        timesSlapped: 1,
+      },
+    }),
     guildId,
     userId,
-    deltas: {
-      timesSlapped: 1,
-    },
-  });
-
-  if (!result) {
-    throw new GuildUserPersistError(guildId, userId);
-  }
-
-  return result;
+  );
 }
 
 export async function subtractPointsFromUser(
@@ -233,32 +205,28 @@ export async function transferPoints(
   });
 }
 
-export async function sumPointsToUser(guildId: string, userId: string, points: number): Promise<GuildUser> {
-  const result = await applyGuildUserDelta({
+export async function creditPoints(guildId: string, userId: string, points: number): Promise<GuildUser> {
+  return orThrow(
+    await applyGuildUserDelta({
+      guildId,
+      userId,
+      deltas: { points },
+    }),
     guildId,
     userId,
-    deltas: { points },
-  });
-
-  if (!result) {
-    throw new GuildUserPersistError(guildId, userId);
-  }
-
-  return result;
+  );
 }
 
-export async function grantPointsToUser(guildId: string, userId: string, points: number): Promise<GuildUser> {
-  const result = await applyGuildUserDelta({
+export async function grantPoints(guildId: string, userId: string, points: number): Promise<GuildUser> {
+  return orThrow(
+    await applyGuildUserDelta({
+      guildId,
+      userId,
+      deltas: { points, historicalPoints: points },
+    }),
     guildId,
     userId,
-    deltas: { points, historicalPoints: points },
-  });
-
-  if (!result) {
-    throw new GuildUserPersistError(guildId, userId);
-  }
-
-  return result;
+  );
 }
 
 /** Takes floor(points × percent). Returns undefined when there is nothing to take. */

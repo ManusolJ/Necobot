@@ -1,4 +1,4 @@
-import type { BookVolume } from "./book-volume.type.js";
+import type { BookVolume } from "@infrastructure/books/book-volume.type.js";
 
 export interface EditionPick {
   work: BookVolume;

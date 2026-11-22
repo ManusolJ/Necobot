@@ -1,9 +1,11 @@
 import { subtractPointsFromUser } from "@core/services/user.service.js";
 import { armMines, getGuildSettings } from "@core/services/guild.service.js";
 
+import { formatMessage } from "@shared/utils/format-message.util.js";
 import { requireGuildMember } from "@shared/utils/guild-context.util.js";
 
 import { MAX_MINES_PER_PURCHASE, MINE_COST } from "../minefield.constants.js";
+import { MINEFIELD_ARMED, MINEFIELD_NOT_ENOUGH_POINTS } from "../minefield.messages.js";
 
 import type { ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
@@ -46,7 +48,7 @@ export class MinefieldCommand extends Command {
     const charged = await subtractPointsFromUser(guildId, member.id, cost);
     if (!charged) {
       await interaction.reply({
-        content: `Nyaha~ ¿minas sin dinero, ${member.displayName}? Necesitas **${cost}** puntos para plantar ${quantity} mina${plural}. Vuelve cuando seas solvente.`,
+        content: formatMessage(MINEFIELD_NOT_ENOUGH_POINTS, { user: member.displayName, cost, quantity, plural }),
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -56,8 +58,13 @@ export class MinefieldCommand extends Command {
     const settings = await getGuildSettings(guildId);
 
     await interaction.reply(
-      `**${quantity}** mina${plural} plantada${plural} en <#${settings?.mainChannelId}>. ` +
-        `Hay **${state.activeMines}** minas activas. Te quedan **${charged.points}** puntos. Esperemos que nadie tenga mala suerte, nyaha~.`,
+      formatMessage(MINEFIELD_ARMED, {
+        quantity,
+        plural,
+        channel: `<#${settings?.mainChannelId}>`,
+        active: state.activeMines,
+        balance: charged.points,
+      }),
     );
   }
 }

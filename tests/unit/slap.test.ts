@@ -1,5 +1,3 @@
-import { TargetIsExcluded } from "@infrastructure/errors/domain.errors.js";
-
 import { assetPath } from "@shared/utils/asset-path.util.js";
 
 import { NO_POINTS_MESSAGE, SLAP_COST, SLAP_RESOLUTIONS } from "@features/slap/slap.constants.js";
@@ -16,13 +14,13 @@ const TARGET = "target-1";
 
 const recordSlap = vi.hoisted(() => vi.fn());
 const isUserExcluded = vi.hoisted(() => vi.fn());
-const sumPointsToUser = vi.hoisted(() => vi.fn());
+const creditPoints = vi.hoisted(() => vi.fn());
 const subtractPointsFromUser = vi.hoisted(() => vi.fn());
 
 vi.mock("@core/services/user.service.js", () => ({
   recordSlap,
   isUserExcluded,
-  sumPointsToUser,
+  creditPoints,
   subtractPointsFromUser,
 }));
 
@@ -58,7 +56,7 @@ function replyPayload(): Reply {
 beforeEach(() => {
   recordSlap.mockReset().mockReturnValue({ userId: TARGET });
   isUserExcluded.mockReset().mockReturnValue(false);
-  sumPointsToUser.mockReset().mockReturnValue({ userId: SLAPPER });
+  creditPoints.mockReset().mockReturnValue({ userId: SLAPPER });
   subtractPointsFromUser.mockReset().mockReturnValue({ userId: SLAPPER, points: 10 });
   reply = vi.fn().mockResolvedValue(undefined);
 
@@ -117,16 +115,7 @@ describe("SlapCommand", () => {
   it("does not refund on the happy path", async () => {
     await command.chatInputRun(stubInteraction());
 
-    expect(sumPointsToUser).not.toHaveBeenCalled();
-  });
-
-  // Error handling: an excluded target is rejected before the slapper is charged anything.
-  it("throws for an excluded target without charging", async () => {
-    isUserExcluded.mockResolvedValue(true);
-
-    await expect(command.chatInputRun(stubInteraction())).rejects.toThrow(TargetIsExcluded);
-    expect(subtractPointsFromUser).not.toHaveBeenCalled();
-    expect(recordSlap).not.toHaveBeenCalled();
+    expect(creditPoints).not.toHaveBeenCalled();
   });
 
   // Edge case: a slapper who cannot pay gets a private refusal, and nothing is recorded.
@@ -146,7 +135,7 @@ describe("SlapCommand", () => {
     reply.mockRejectedValue(failure);
 
     await expect(command.chatInputRun(stubInteraction())).rejects.toThrow(failure);
-    expect(sumPointsToUser).toHaveBeenCalledWith(GUILD, SLAPPER, SLAP_COST);
+    expect(creditPoints).toHaveBeenCalledWith(GUILD, SLAPPER, SLAP_COST);
   });
 
   // Error handling: a failed write also refunds, and must not leave a half-sent reply behind.
@@ -155,7 +144,7 @@ describe("SlapCommand", () => {
     recordSlap.mockRejectedValue(failure);
 
     await expect(command.chatInputRun(stubInteraction())).rejects.toThrow(failure);
-    expect(sumPointsToUser).toHaveBeenCalledWith(GUILD, SLAPPER, SLAP_COST);
+    expect(creditPoints).toHaveBeenCalledWith(GUILD, SLAPPER, SLAP_COST);
     expect(reply).not.toHaveBeenCalled();
   });
 
@@ -163,7 +152,7 @@ describe("SlapCommand", () => {
   it("still reports the original error when the refund itself fails", async () => {
     const failure = new Error("discord is down");
     reply.mockRejectedValue(failure);
-    sumPointsToUser.mockRejectedValue(new Error("refund exploded"));
+    creditPoints.mockRejectedValue(new Error("refund exploded"));
 
     await expect(command.chatInputRun(stubInteraction())).rejects.toThrow(failure);
   });

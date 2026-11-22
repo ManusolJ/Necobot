@@ -4,6 +4,6 @@ export type GuildUserCounterDeltas = {
   timesSlapped?: number;
   scannedThings?: number;
   activatedMines?: number;
-  monstersDrinked?: number;
+  monstersDrunk?: number;
   historicalPoints?: number;
 };

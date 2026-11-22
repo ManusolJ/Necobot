@@ -1,7 +1,5 @@
-import { logger } from "@infrastructure/config/logger.config.js";
-import { TargetIsExcluded } from "@infrastructure/errors/domain.errors.js";
-
-import { isUserExcluded, recordSlap, subtractPointsFromUser, sumPointsToUser } from "@core/services/user.service.js";
+import { recordSlap } from "@core/services/user.service.js";
+import { payForAction } from "@core/services/paid-action.service.js";
 
 import { assetPath } from "@shared/utils/asset-path.util.js";
 import { pickRandom } from "@shared/utils/pick-random.util.js";
@@ -21,7 +19,7 @@ export class SlapCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
     super(context, {
       ...options,
-      preconditions: ["GuildConfigured", "NotExcluded", "NotABot", "NotSelf"],
+      preconditions: ["GuildConfigured", "NotExcluded", "NotABot", "NotSelf", "NotExcludedTarget"],
     });
   }
 
@@ -40,18 +38,7 @@ export class SlapCommand extends Command {
     const target = interaction.options.getUser("user", true);
     const { guildId, member } = requireGuildMember(interaction);
 
-    if (await isUserExcluded(guildId, target.id)) {
-      throw new TargetIsExcluded(guildId, target.id);
-    }
-
-    const charged = await subtractPointsFromUser(guildId, member.id, SLAP_COST);
-
-    if (!charged) {
-      await interaction.reply({ content: NO_POINTS_MESSAGE, flags: MessageFlags.Ephemeral });
-      return;
-    }
-
-    try {
+    const outcome = await payForAction(guildId, member.id, SLAP_COST, async () => {
       await recordSlap(guildId, target.id);
 
       const resolution = pickRandom(SLAP_RESOLUTIONS);
@@ -61,21 +48,10 @@ export class SlapCommand extends Command {
         content: formatMessage(resolution.message, { user: `<@${target.id}>` }),
         files: [attachment],
       });
-    } catch (error) {
-      await this.refund(guildId, member.id);
-      logger.error(
-        { err: error, guildId, userId: member.id, targetId: target.id },
-        "Slap failed after charging; points refunded",
-      );
-      throw error;
-    }
-  }
+    });
 
-  private async refund(guildId: string, userId: string): Promise<void> {
-    try {
-      await sumPointsToUser(guildId, userId, SLAP_COST);
-    } catch (error) {
-      logger.error({ err: error, guildId, userId }, "Failed to refund a slap that did not go through");
+    if (!outcome.paid) {
+      await interaction.reply({ content: NO_POINTS_MESSAGE, flags: MessageFlags.Ephemeral });
     }
   }
 }

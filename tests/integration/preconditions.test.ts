@@ -1,5 +1,5 @@
 import { completeGuildSetup } from "@core/services/guild.service.js";
-import { setUserExclusion, sumPointsToUser } from "@core/services/user.service.js";
+import { setUserExclusion, creditPoints } from "@core/services/user.service.js";
 
 import { NotExcludedPrecondition } from "@shared/preconditions/not-excluded.precondition.js";
 import { GuildConfiguredPrecondition } from "@shared/preconditions/guild-configured.precondition.js";
@@ -75,7 +75,7 @@ describe("NotExcluded", () => {
   });
 
   it("accepts a known but unexcluded user", async () => {
-    await sumPointsToUser(GUILD, USER, 10);
+    await creditPoints(GUILD, USER, 10);
 
     const result = await precondition.chatInputRun(stubInteraction(GUILD));
     expect(result.isOk()).toBe(true);

@@ -3,7 +3,6 @@ import {
   BotCannotCleanChannel,
   MemberCannotCleanChannel,
   ArchiveChannelUnavailable,
-  BotPermissionsNotVerified,
   CleanStartMessageNotFound,
 } from "@infrastructure/errors/domain.errors.js";
 
@@ -12,7 +11,7 @@ import { getGuildChannel } from "@core/services/guild.service.js";
 import { nowInBotZone } from "@shared/utils/calendar.util.js";
 import { EMBED_COLOR } from "@shared/consts/branding.constants.js";
 import { formatMessage } from "@shared/utils/format-message.util.js";
-import { requireGuildMember } from "@shared/utils/guild-context.util.js";
+import { requireGuildMember, requireBotMember } from "@shared/utils/guild-context.util.js";
 import { botCanCleanChannel, botCanArchiveInChannel } from "@shared/utils/verify-bot-permissions.util.js";
 
 import {
@@ -132,11 +131,7 @@ export class CleanCommand extends Command {
       throw new MemberCannotCleanChannel(channel.id, member.id);
     }
 
-    const bot = await interaction.guild?.members.fetchMe();
-
-    if (!bot) {
-      throw new BotPermissionsNotVerified();
-    }
+    const bot = await requireBotMember(interaction);
 
     if (!botCanCleanChannel(bot, channel)) {
       throw new BotCannotCleanChannel(channel.id);

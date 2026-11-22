@@ -1,4 +1,4 @@
-import type { RedditTimeframe } from "@shared/types/reddit-timeframe.type.js";
+import type { RedditTimeframe } from "@infrastructure/reddit/reddit-timeframe.type.js";
 
 export const COPYPASTA_SUBREDDIT = "copypasta_es";
 

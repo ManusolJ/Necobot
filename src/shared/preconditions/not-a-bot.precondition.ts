@@ -1,6 +1,7 @@
+import { userOptions } from "@shared/utils/command-options.util.js";
 import { getUserErrorMessage } from "@shared/utils/error-messages.util.js";
 
-import type { ChatInputCommandInteraction, CommandInteractionOption } from "discord.js";
+import type { ChatInputCommandInteraction } from "discord.js";
 
 import { Precondition } from "@sapphire/framework";
 
@@ -8,10 +9,6 @@ declare module "@sapphire/framework" {
   interface Preconditions {
     NotABot: never;
   }
-}
-
-function hasBotTarget(options: readonly CommandInteractionOption[]): boolean {
-  return options.some((option) => option.user?.bot === true || hasBotTarget(option.options ?? []));
 }
 
 /** Rejects the command if any user option, including in subcommands, is a bot. */
@@ -25,7 +22,7 @@ export class NotABotPrecondition extends Precondition {
       return this.ok();
     }
 
-    return hasBotTarget(interaction.options.data)
+    return userOptions(interaction.options.data).some((user) => user.bot)
       ? this.error({ message: getUserErrorMessage("target_is_bot"), context: { code: "target_is_bot" } })
       : this.ok();
   }

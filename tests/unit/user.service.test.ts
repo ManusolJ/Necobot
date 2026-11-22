@@ -32,7 +32,7 @@ const {
   recordMineHit,
   isUserExcluded,
   isUserUwufied,
-  sumPointsToUser,
+  creditPoints,
   setUserExclusion,
   setUserUwufication,
   consumeUwufiedMessage,
@@ -48,19 +48,19 @@ function guildUser(overrides: Partial<GuildUser> = {}): GuildUser {
     guildId: GUILD,
     userId: USER,
     points: 0,
-    isUwufied: 0,
+    uwufiedMessagesLeft: 0,
     timesBegged: 0,
     timesSlapped: 0,
     scannedThings: 0,
     activatedMines: 0,
-    monstersDrinked: 0,
+    monstersDrunk: 0,
     historicalPoints: 0,
     birthdayDay: null,
     birthdayMonth: null,
     birthdayCheeredYear: null,
     birthdayWarnedYear: null,
     lastBeggedAt: null,
-    lastDrinkedAt: null,
+    lastDrunkAt: null,
     excludedAt: null,
     ...overrides,
   };
@@ -151,14 +151,14 @@ describe("setUserExclusion", () => {
 describe("isUserUwufied", () => {
   // Normal case: a positive counter means the target still owes uwufied messages.
   it("reports a user with messages left as uwufied", async () => {
-    findGuildUser.mockResolvedValue(guildUser({ isUwufied: 3 }));
+    findGuildUser.mockResolvedValue(guildUser({ uwufiedMessagesLeft: 3 }));
 
     expect(await isUserUwufied(GUILD, USER)).toBe(true);
   });
 
   // Normal case: a spent counter means the debuff is over.
   it("reports a user with a spent counter as not uwufied", async () => {
-    findGuildUser.mockResolvedValue(guildUser({ isUwufied: 0 }));
+    findGuildUser.mockResolvedValue(guildUser({ uwufiedMessagesLeft: 0 }));
 
     expect(await isUserUwufied(GUILD, USER)).toBe(false);
   });
@@ -172,7 +172,7 @@ describe("isUserUwufied", () => {
 
   // Edge case: a counter that somehow went negative is still nothing left to spend.
   it("treats a negative counter as not uwufied", async () => {
-    findGuildUser.mockResolvedValue(guildUser({ isUwufied: -1 }));
+    findGuildUser.mockResolvedValue(guildUser({ uwufiedMessagesLeft: -1 }));
 
     expect(await isUserUwufied(GUILD, USER)).toBe(false);
   });
@@ -181,7 +181,7 @@ describe("isUserUwufied", () => {
 describe("setUserUwufication", () => {
   // Normal case: the purchased message count is handed straight to the repository.
   it("stores the requested message count", async () => {
-    const row = guildUser({ isUwufied: 5 });
+    const row = guildUser({ uwufiedMessagesLeft: 5 });
     setGuildUserUwufication.mockResolvedValue(row);
 
     expect(await setUserUwufication(GUILD, USER, 5)).toBe(row);
@@ -190,9 +190,9 @@ describe("setUserUwufication", () => {
 
   // Edge case: zero clears the debuff, which the same write has to support.
   it("supports clearing the counter", async () => {
-    setGuildUserUwufication.mockResolvedValue(guildUser({ isUwufied: 0 }));
+    setGuildUserUwufication.mockResolvedValue(guildUser({ uwufiedMessagesLeft: 0 }));
 
-    expect((await setUserUwufication(GUILD, USER, 0)).isUwufied).toBe(0);
+    expect((await setUserUwufication(GUILD, USER, 0)).uwufiedMessagesLeft).toBe(0);
   });
 
   // Error handling: the command refunds on a throw, so a failed write must not look successful.
@@ -206,7 +206,7 @@ describe("setUserUwufication", () => {
 describe("consumeUwufiedMessage", () => {
   // Normal case: the guarded update matched a row, so one paid message was spent.
   it("reports success when a message was spent", async () => {
-    consumeGuildUserUwufication.mockResolvedValue(guildUser({ isUwufied: 4 }));
+    consumeGuildUserUwufication.mockResolvedValue(guildUser({ uwufiedMessagesLeft: 4 }));
 
     expect(await consumeUwufiedMessage(GUILD, USER)).toBe(true);
     expect(consumeGuildUserUwufication).toHaveBeenCalledWith(GUILD, USER);
@@ -313,13 +313,13 @@ describe("recordSlap", () => {
   });
 });
 
-describe("sumPointsToUser", () => {
+describe("creditPoints", () => {
   // Normal case: a credit is expressed purely as a points delta, with no counter touched.
   it("sends the credit as a points delta", async () => {
     const row = guildUser({ points: 50 });
     applyGuildUserDelta.mockResolvedValue(row);
 
-    expect(await sumPointsToUser(GUILD, USER, 50)).toBe(row);
+    expect(await creditPoints(GUILD, USER, 50)).toBe(row);
     expect(applyGuildUserDelta).toHaveBeenCalledWith({
       guildId: GUILD,
       userId: USER,
@@ -331,7 +331,7 @@ describe("sumPointsToUser", () => {
   it("throws when the write returns no row", async () => {
     applyGuildUserDelta.mockResolvedValue(undefined);
 
-    await expect(sumPointsToUser(GUILD, USER, 50)).rejects.toThrow(GuildUserPersistError);
+    await expect(creditPoints(GUILD, USER, 50)).rejects.toThrow(GuildUserPersistError);
   });
 });
 

@@ -2,15 +2,17 @@ import { logger } from "@infrastructure/config/logger.config.js";
 import {
   BotVoiceBusyError,
   UserNotInVoiceError,
+  UnknownAudioClipError,
   BotVoicePermissionError,
-  BotPermissionsNotVerified,
 } from "@infrastructure/errors/domain.errors.js";
 
-import { subtractPointsFromUser, sumPointsToUser } from "@core/services/user.service.js";
+import type { PaidActionOutcome } from "@core/services/paid-action.service.js";
 
-import { requireGuildMember } from "@shared/utils/guild-context.util.js";
+import { payForAction } from "@core/services/paid-action.service.js";
+
 import { getUserErrorMessage } from "@shared/utils/error-messages.util.js";
 import { botCanSpeakInChannel } from "@shared/utils/verify-bot-permissions.util.js";
+import { requireGuildMember, requireBotMember } from "@shared/utils/guild-context.util.js";
 
 import { SPEAK_COST } from "../voice.constants.js";
 import { playAudioInVoiceChannel } from "../voice-playback.util.js";
@@ -79,10 +81,7 @@ export class SpeakCommand extends Command {
     voiceChannel: VoiceBasedChannel,
     audioFile: string,
   ): Promise<void> {
-    const bot = await interaction.guild?.members.fetchMe();
-    if (!bot) {
-      throw new BotPermissionsNotVerified();
-    }
+    const bot = await requireBotMember(interaction);
 
     if (!botCanSpeakInChannel(bot, voiceChannel)) {
       throw new BotVoicePermissionError(voiceChannel.id);
@@ -90,26 +89,27 @@ export class SpeakCommand extends Command {
 
     const audioPath = resolveAudioPath(audioFile);
     if (!audioPath) {
-      throw new Error(`Audio file not in catalog: ${audioFile}`);
+      throw new UnknownAudioClipError(audioFile);
     }
 
-    const charged = await subtractPointsFromUser(guildId, userId, SPEAK_COST);
-    if (!charged) {
-      await interaction.reply(
-        `Huh?! ¿Quieres que diga algo? ¿Qué te parece esto?: "No tienes suficientes puntos para hacerme hablar, nyahaha!" Consigue **${SPEAK_COST}** puntos y hablamos.`,
+    let outcome: PaidActionOutcome<void>;
+
+    try {
+      outcome = await payForAction(guildId, userId, SPEAK_COST, async () => {
+        await interaction.deferReply();
+        await playAudioInVoiceChannel(voiceChannel, audioPath);
+      });
+    } catch (error) {
+      logger.error({ err: error, guildId, audioFile }, "Failed to play audio in voice channel");
+      await interaction.editReply(
+        `${getUserErrorMessage("voice_connection_failed")} Te he devuelto los **${SPEAK_COST}** puntos.`,
       );
       return;
     }
 
-    await interaction.deferReply();
-
-    try {
-      await playAudioInVoiceChannel(voiceChannel, audioPath);
-    } catch (error) {
-      logger.error({ err: error, guildId, audioFile }, "Failed to play audio in voice channel");
-      await sumPointsToUser(guildId, userId, SPEAK_COST);
-      await interaction.editReply(
-        `${getUserErrorMessage("voice_connection_failed")} Te he devuelto los **${SPEAK_COST}** puntos.`,
+    if (!outcome.paid) {
+      await interaction.reply(
+        `Huh?! ¿Quieres que diga algo? ¿Qué te parece esto?: "No tienes suficientes puntos para hacerme hablar, nyahaha!" Consigue **${SPEAK_COST}** puntos y hablamos.`,
       );
       return;
     }
@@ -117,7 +117,7 @@ export class SpeakCommand extends Command {
     const label = AUDIO_CHOICES.find((choice) => choice.value === audioFile)?.name ?? audioFile;
 
     await interaction.editReply(
-      `Reproduciendo **${label}** en <#${voiceChannel.id}>. Te ha costado **${SPEAK_COST}** puntos; te quedan **${charged.points}**.`,
+      `Reproduciendo **${label}** en <#${voiceChannel.id}>. Te ha costado **${SPEAK_COST}** puntos; te quedan **${outcome.balance.points}**.`,
     );
   }
 }

@@ -3,6 +3,9 @@ import { logger } from "@infrastructure/config/logger.config.js";
 import { isUserExcluded, recordMineHit } from "@core/services/user.service.js";
 import { getGuildState, restoreMine, tryConsumeMine, getGuildSettings } from "@core/services/guild.service.js";
 
+import { formatMessage } from "@shared/utils/format-message.util.js";
+
+import { MINE_HIT_PENALTY, MINE_HIT_TIMEOUT } from "../minefield.messages.js";
 import {
   MINE_TIMEOUT_MS,
   MINE_ADMIN_PENALTY,
@@ -79,11 +82,11 @@ export class MinefieldTriggerListener extends Listener<typeof Events.MessageCrea
       await member.timeout(MINE_TIMEOUT_MS, MINE_TIMEOUT_REASON);
       await recordMineHit(message.guildId, message.author.id, MINE_NO_POINT_PENALTY);
 
-      return `**BOOM.** ${member.displayName} ha pisado una mina y estará calladito ${MINE_TIMEOUT_SECONDS} segundos. Nyaha~.`;
+      return formatMessage(MINE_HIT_TIMEOUT, { user: member.displayName, seconds: MINE_TIMEOUT_SECONDS });
     }
 
     await recordMineHit(message.guildId, message.author.id, MINE_ADMIN_PENALTY);
 
-    return `**BOOM.** <@${message.author.id}> ha pisado una mina. Como eres intocable, pagas **${MINE_ADMIN_PENALTY}** puntos. La ley es la ley.`;
+    return formatMessage(MINE_HIT_PENALTY, { user: `<@${message.author.id}>`, penalty: MINE_ADMIN_PENALTY });
   }
 }

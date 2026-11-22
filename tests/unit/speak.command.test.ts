@@ -1,6 +1,7 @@
 import {
   BotVoiceBusyError,
   UserNotInVoiceError,
+  UnknownAudioClipError,
   BotVoicePermissionError,
 } from "@infrastructure/errors/domain.errors.js";
 
@@ -16,18 +17,19 @@ const GUILD = "guild-1";
 const SPEAKER = "speaker-1";
 const VOICE_CHANNEL = "voice-1";
 
-const sumPointsToUser = vi.hoisted(() => vi.fn());
+const creditPoints = vi.hoisted(() => vi.fn());
 const subtractPointsFromUser = vi.hoisted(() => vi.fn());
 const botCanSpeakInChannel = vi.hoisted(() => vi.fn());
 const playAudioInVoiceChannel = vi.hoisted(() => vi.fn());
 const getVoiceConnection = vi.hoisted(() => vi.fn());
 const voice = vi.hoisted(() => ({ channel: null as { id: string } | null }));
 
-vi.mock("@core/services/user.service.js", () => ({ sumPointsToUser, subtractPointsFromUser }));
+vi.mock("@core/services/user.service.js", () => ({ creditPoints, subtractPointsFromUser }));
 vi.mock("@shared/utils/verify-bot-permissions.util.js", () => ({ botCanSpeakInChannel }));
 vi.mock("@features/voice/voice-playback.util.js", () => ({ playAudioInVoiceChannel }));
 vi.mock("@discordjs/voice", () => ({ getVoiceConnection }));
-vi.mock("@shared/utils/guild-context.util.js", () => ({
+vi.mock("@shared/utils/guild-context.util.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   requireGuildMember: () => ({ guildId: GUILD, member: { id: SPEAKER, voice } }),
 }));
 
@@ -66,7 +68,7 @@ beforeEach(() => {
   editReply = vi.fn().mockResolvedValue(undefined);
   voice.channel = { id: VOICE_CHANNEL };
 
-  sumPointsToUser.mockReset().mockResolvedValue({ points: 100 });
+  creditPoints.mockReset().mockResolvedValue({ points: 100 });
   subtractPointsFromUser.mockReset().mockResolvedValue({ points: 75 });
   botCanSpeakInChannel.mockReset().mockReturnValue(true);
   playAudioInVoiceChannel.mockReset().mockResolvedValue(undefined);
@@ -114,7 +116,7 @@ describe("SpeakCommand", () => {
 
   // The option is limited to choices, but a stale client could still send a removed clip.
   it("refuses a clip that is not in the catalogue, without charging", async () => {
-    await expect(command.chatInputRun(stubInteraction("../../.env"))).rejects.toThrow();
+    await expect(command.chatInputRun(stubInteraction("../../.env"))).rejects.toBeInstanceOf(UnknownAudioClipError);
 
     expect(subtractPointsFromUser).not.toHaveBeenCalled();
     expect(playAudioInVoiceChannel).not.toHaveBeenCalled();
@@ -135,7 +137,7 @@ describe("SpeakCommand", () => {
 
     await command.chatInputRun(stubInteraction());
 
-    expect(sumPointsToUser).toHaveBeenCalledWith(GUILD, SPEAKER, SPEAK_COST);
+    expect(creditPoints).toHaveBeenCalledWith(GUILD, SPEAKER, SPEAK_COST);
     expect(editReply).toHaveBeenCalledWith(expect.stringContaining(String(SPEAK_COST)));
   });
 

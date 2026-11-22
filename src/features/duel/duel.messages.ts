@@ -1,4 +1,4 @@
-import type { RpsChoice } from "@shared/types/rps-choice.type.js";
+import type { RpsChoice } from "./rps-choice.type.js";
 
 export const CHOICE_BUTTON: Record<RpsChoice, { label: string; emoji: string }> = {
   rock: { label: "Piedra", emoji: "🪨" },
@@ -69,3 +69,35 @@ export const DUEL_BOT_TIMEOUT: readonly string[] = [
 
 export const DUEL_RECOVERED =
   "Me reiniciaron a mitad del duelo, nyaha~. Apuestas devueltas a quien las puso. Si aún tenéis ganas, retaos otra vez.";
+
+export const DUEL_BOT_TITLE = "Duelo contra la criatura";
+
+export const DUEL_BOT_INTRO = "{user} me reta a piedra, papel o tijeras. Elige tu arma. Tienes {minutes} minutos.";
+
+export const DUEL_OTHER_BOT = "Para retar a un bot, déjame el campo vacío y pelea conmigo, nyaha~.";
+
+export const DUEL_NO_MAIN_CHANNEL =
+  "No puedo escribir en el canal principal para enviar la invitación. Que un admin revise mis permisos.";
+
+export const DUEL_CHALLENGER_BROKE =
+  "Nyaha~ ¿retando a duelos de **{bet}** puntos sin tenerlos, {challenger}? La confianza de los arruinados es admirable. Cancelado.";
+
+export const DUEL_INVITE_TITLE = "¡Invitación a duelo!";
+
+export const DUEL_INVITE_DESCRIPTION =
+  "{challenger} reta a {target} a piedra, papel o tijeras por **{bet}** puntos.\n\n" +
+  "{target}, ¿aceptas? Tienes {minutes} minutos antes de que esto se convierta en una humillación pública.";
+
+export const DUEL_ACCEPT_BUTTON = "Aceptar";
+
+export const DUEL_DENY_BUTTON = "Rechazar";
+
+export const DUEL_INVITE_SENT = "Invitación enviada a {channel}. Tu apuesta de **{bet}** puntos queda reservada.";
+
+export const DUEL_ACCEPTED =
+  "¡Duelo aceptado! {challenger} vs {target} por **{bet}** puntos.\n\n" +
+  "Elegid vuestra arma. Tenéis {minutes} minutos. El que no elija, pierde su apuesta.";
+
+export const DUEL_SELF = "¿Un duelo contra ti mismo? Busca ayuda. O un rival.";
+
+export const DUEL_EXCLUDED = "{target} está excluido de las actividades del bot. No se puede duelar con fantasmas.";

@@ -26,7 +26,8 @@ const channelFetch = vi.hoisted(() => vi.fn());
 
 vi.mock("@core/services/guild.service.js", () => ({ getGuildChannel }));
 vi.mock("@shared/utils/verify-bot-permissions.util.js", () => ({ botCanCleanChannel, botCanArchiveInChannel }));
-vi.mock("@shared/utils/guild-context.util.js", () => ({
+vi.mock("@shared/utils/guild-context.util.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   requireGuildMember: () => ({
     guildId: GUILD,
     member: { id: MODERATOR, user: { tag: "mod#0001" } },

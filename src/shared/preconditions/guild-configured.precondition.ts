@@ -22,7 +22,7 @@ export class GuildConfiguredPrecondition extends Precondition {
 
   public override async chatInputRun(interaction: ChatInputCommandInteraction) {
     if (!interaction.inGuild()) {
-      return this.error({ message: "This bot is guild-only." });
+      return this.error({ message: getUserErrorMessage("guild_only"), context: { code: "guild_only" } });
     }
 
     const settings = await getGuildSettings(interaction.guildId);

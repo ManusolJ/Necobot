@@ -72,6 +72,12 @@ export class BotVoiceBusyError extends AppError {
   }
 }
 
+export class UnknownAudioClipError extends AppError {
+  public constructor(fileName: string) {
+    super("unknown_audio_clip", { context: { fileName } });
+  }
+}
+
 export class BotVoicePermissionError extends AppError {
   public constructor(channelId: string) {
     super("bot_voice_permission_not_enough", { context: { channelId } });
@@ -87,12 +93,6 @@ export class InvalidImageAttachmentError extends AppError {
 export class ImageTooLargeError extends AppError {
   public constructor(attachmentId: string, size: number) {
     super("image_too_large", { context: { attachmentId, size } });
-  }
-}
-
-export class TargetIsExcluded extends AppError {
-  public constructor(guildId: string, targetId: string) {
-    super("target_excluded", { context: { guildId, targetId } });
   }
 }
 

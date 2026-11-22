@@ -1,8 +1,8 @@
-import { BotPermissionNotEnough, BotPermissionsNotVerified } from "@infrastructure/errors/domain.errors.js";
+import { BotPermissionNotEnough } from "@infrastructure/errors/domain.errors.js";
 
 import { completeGuildSetup } from "@core/services/guild.service.js";
 
-import { requireGuildId } from "@shared/utils/guild-context.util.js";
+import { requireGuildId, requireBotMember } from "@shared/utils/guild-context.util.js";
 import { botCanSendMessagesInChannel } from "@shared/utils/verify-bot-permissions.util.js";
 
 import type { ChatInputCommandInteraction } from "discord.js";
@@ -39,13 +39,9 @@ export class SettingsCommand extends Command {
   }
 
   public override async chatInputRun(interaction: ChatInputCommandInteraction): Promise<void> {
-    const bot = await interaction.guild?.members.fetchMe();
+    const bot = await requireBotMember(interaction);
     const roleId = interaction.options.getRole("role", false)?.id;
     const mainChannel = interaction.options.getChannel("main_channel", true, [ChannelType.GuildText]);
-
-    if (!bot) {
-      throw new BotPermissionsNotVerified();
-    }
 
     const canSend = botCanSendMessagesInChannel(bot, mainChannel);
 

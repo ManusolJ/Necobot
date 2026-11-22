@@ -1,6 +1,7 @@
+import { userOptions } from "@shared/utils/command-options.util.js";
 import { getUserErrorMessage } from "@shared/utils/error-messages.util.js";
 
-import type { ChatInputCommandInteraction, CommandInteractionOption } from "discord.js";
+import type { ChatInputCommandInteraction } from "discord.js";
 
 import { Precondition } from "@sapphire/framework";
 
@@ -8,10 +9,6 @@ declare module "@sapphire/framework" {
   interface Preconditions {
     NotSelf: never;
   }
-}
-
-function hasSelfTarget(options: readonly CommandInteractionOption[], callerId: string): boolean {
-  return options.some((option) => option.user?.id === callerId || hasSelfTarget(option.options ?? [], callerId));
 }
 
 /** Rejects the command if any user option, including in subcommands, is the caller. */
@@ -25,7 +22,7 @@ export class NotSelfPrecondition extends Precondition {
       return this.ok();
     }
 
-    return hasSelfTarget(interaction.options.data, interaction.user.id)
+    return userOptions(interaction.options.data).some((user) => user.id === interaction.user.id)
       ? this.error({ message: getUserErrorMessage("target_is_self"), context: { code: "target_is_self" } })
       : this.ok();
   }

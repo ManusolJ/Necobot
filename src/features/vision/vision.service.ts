@@ -1,9 +1,10 @@
+import type { LabelScore } from "@infrastructure/ai/label-score.type.js";
+
 import { classifyImage } from "@infrastructure/ai/clip.client.js";
 
-import type { VisionTag } from "@shared/types/vision-tag.type.js";
-import type { LabelScore } from "@shared/types/label-score.type.js";
-import type { VisionTagId } from "@shared/types/vision-tag-id.type.js";
-import type { VisionResult } from "@shared/types/vision-result.type.js";
+import type { VisionTag } from "./vision-tag.type.js";
+import type { VisionTagId } from "./vision-tag-id.type.js";
+import type { VisionResult } from "./vision-result.type.js";
 
 import { VISION_TAGS, VISION_DISTRACTOR_PROMPTS } from "./vision.constants.js";
 

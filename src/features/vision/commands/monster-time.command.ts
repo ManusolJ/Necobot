@@ -1,13 +1,13 @@
 import { recordDrink, claimDailyDrink, releaseDailyDrink } from "@core/services/user.service.js";
 
-import type { Inspection } from "@shared/types/inspection.type.js";
-import type { VisionResult } from "@shared/types/vision-result.type.js";
-
 import { isFriday } from "@shared/utils/calendar.util.js";
 import { randomInt } from "@shared/utils/random-int.util.js";
 import { pickRandom } from "@shared/utils/pick-random.util.js";
 import { formatMessage } from "@shared/utils/format-message.util.js";
 import { requireGuildMember } from "@shared/utils/guild-context.util.js";
+
+import type { Inspection } from "../inspection.type.js";
+import type { VisionResult } from "../vision-result.type.js";
 
 import { analyzeImage } from "../vision.service.js";
 import { VISION_FALLBACK } from "../vision.messages.js";

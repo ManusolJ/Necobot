@@ -1,5 +1,7 @@
 /** User-facing message for each AppError and precondition code. Unknown codes get FALLBACK_MESSAGE. */
 const USER_MESSAGES: Record<string, string> = {
+  guild_only: "Este bot solo funciona dentro de un servidor.",
+  unknown_audio_clip: "Ese audio no está en mi repertorio. Elige uno de la lista.",
   guild_member_not_found: "No encontré tu/este usuario en el servidor.",
   target_excluded: "Este usuario esta excluido de las actividades del bot.",
   image_too_large: "Esa imagen pesa demasiado para mis ojos divinos. Máximo 8 MB.",

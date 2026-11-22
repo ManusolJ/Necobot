@@ -1,6 +1,8 @@
 import { logger } from "@infrastructure/config/logger.config.js";
 
-import type { RedditSession } from "@shared/types/reddit-session.type.js";
+import { pickRandom } from "@shared/utils/pick-random.util.js";
+
+import type { RedditSession } from "./reddit-session.type.js";
 
 import {
   REDDIT_TOKEN_URL,
@@ -16,11 +18,6 @@ import {
 import { randomUUID } from "node:crypto";
 
 let cachedSession: RedditSession | undefined;
-
-function pickRandom<T>(values: readonly [T, ...T[]]): T {
-  const index = Math.floor(Math.random() * values.length);
-  return values[index] ?? values[0];
-}
 
 function randomQualityOfService(): string {
   return (Math.floor(Math.random() * 99_000 + 1_000) / 1_000).toFixed(3);

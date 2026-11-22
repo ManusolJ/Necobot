@@ -1,12 +1,18 @@
 import { NotSelfPrecondition } from "@shared/preconditions/not-self.precondition.js";
-import { NotABotPrecondition } from "@shared/preconditions/not-abot.precondition.js";
+import { NotABotPrecondition } from "@shared/preconditions/not-a-bot.precondition.js";
+import { NotExcludedTargetPrecondition } from "@shared/preconditions/not-excluded-target.precondition.js";
 
 import type { ChatInputCommandInteraction, CommandInteractionOption } from "discord.js";
 
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const GUILD = "guild-1";
 const CALLER = "caller-1";
 const OTHER = "other-1";
+
+const isUserExcluded = vi.hoisted(() => vi.fn());
+
+vi.mock("@core/services/user.service.js", () => ({ isUserExcluded }));
 
 function build<T>(Ctor: new (context: never, options: never) => T, name: string): T {
   const context = { store: { name: "preconditions" }, path: `${name}.ts`, name, root: process.cwd() };
@@ -25,6 +31,7 @@ function subcommand(...options: CommandInteractionOption[]): CommandInteractionO
 
 function stubInteraction(options: CommandInteractionOption[], inGuild = true): ChatInputCommandInteraction {
   return {
+    guildId: GUILD,
     user: { id: CALLER },
     inGuild: () => inGuild,
     options: { data: options },
@@ -33,6 +40,7 @@ function stubInteraction(options: CommandInteractionOption[], inGuild = true): C
 
 const notABot = build(NotABotPrecondition, "NotABot");
 const notSelf = build(NotSelfPrecondition, "NotSelf");
+const notExcludedTarget = build(NotExcludedTargetPrecondition, "NotExcludedTarget");
 
 describe("NotABot", () => {
   // Normal case: slapping a real person is the whole point, so a human target must pass.
@@ -156,6 +164,52 @@ describe("NotSelf", () => {
   // The two guards are independent: a bot that is not you is NotSelf's business to allow.
   it("leaves bot targets to NotABot", async () => {
     const result = await notSelf.chatInputRun(stubInteraction([userOption(OTHER, true)]));
+
+    expect(result.isOk()).toBe(true);
+  });
+});
+
+describe("NotExcludedTarget", () => {
+  beforeEach(() => {
+    isUserExcluded.mockReset().mockResolvedValue(false);
+  });
+
+  it("allows a target who takes part", async () => {
+    const result = await notExcludedTarget.chatInputRun(stubInteraction([userOption(OTHER)]));
+
+    expect(result.isOk()).toBe(true);
+    expect(isUserExcluded).toHaveBeenCalledWith(GUILD, OTHER);
+  });
+
+  // Opt-out is first-class: nobody can target a member an admin excluded.
+  it("rejects an excluded target with the target_excluded code", async () => {
+    isUserExcluded.mockResolvedValue(true);
+
+    const result = await notExcludedTarget.chatInputRun(stubInteraction([userOption(OTHER)]));
+
+    expect(result.isErr()).toBe(true);
+    expect(result.unwrapErr().context).toEqual({ code: "target_excluded", targetId: OTHER });
+  });
+
+  it("finds an excluded target nested inside a subcommand", async () => {
+    isUserExcluded.mockImplementation((_guildId: string, userId: string) => Promise.resolve(userId === OTHER));
+
+    const result = await notExcludedTarget.chatInputRun(
+      stubInteraction([userOption("someone-else"), subcommand(userOption(OTHER))]),
+    );
+
+    expect(result.isErr()).toBe(true);
+  });
+
+  it("allows a command with no user option without querying", async () => {
+    const result = await notExcludedTarget.chatInputRun(stubInteraction([]));
+
+    expect(result.isOk()).toBe(true);
+    expect(isUserExcluded).not.toHaveBeenCalled();
+  });
+
+  it("allows anything outside a guild", async () => {
+    const result = await notExcludedTarget.chatInputRun(stubInteraction([userOption(OTHER)], false));
 
     expect(result.isOk()).toBe(true);
   });

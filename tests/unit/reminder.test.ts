@@ -1,4 +1,4 @@
-import type { ReminderPayload } from "@shared/types/reminder-payload.type.js";
+import type { ReminderPayload } from "@features/reminders/reminder-payload.type.js";
 
 import type { ChatInputCommandInteraction } from "discord.js";
 

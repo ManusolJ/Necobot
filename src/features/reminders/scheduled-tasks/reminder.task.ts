@@ -1,6 +1,6 @@
 import { logger } from "@infrastructure/config/logger.config.js";
 
-import type { ReminderPayload } from "@shared/types/reminder-payload.type.js";
+import type { ReminderPayload } from "../reminder-payload.type.js";
 
 import { ScheduledTask } from "@sapphire/plugin-scheduled-tasks";
 

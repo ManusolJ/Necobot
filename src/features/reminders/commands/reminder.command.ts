@@ -1,5 +1,5 @@
-import type { ReminderUnit } from "@shared/types/reminder-unit.type.js";
-import type { ReminderPayload } from "@shared/types/reminder-payload.type.js";
+import type { ReminderUnit } from "../reminder-unit.type.js";
+import type { ReminderPayload } from "../reminder-payload.type.js";
 
 import type { ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
