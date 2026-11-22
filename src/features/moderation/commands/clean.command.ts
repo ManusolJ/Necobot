@@ -1,6 +1,7 @@
 import { logger } from "@infrastructure/config/logger.config.js";
 import {
   BotCannotCleanChannel,
+  MemberCannotCleanChannel,
   ArchiveChannelUnavailable,
   BotPermissionsNotVerified,
   CleanStartMessageNotFound,
@@ -110,6 +111,20 @@ export class CleanCommand extends Command {
 
     if (fromId !== null && !MESSAGE_ID_PATTERN.test(fromId)) {
       throw new CleanStartMessageNotFound(channel.id, fromId);
+    }
+
+    // The command's default permission is checked where it is run, not on the channel being cleaned, so a
+    // moderator could otherwise read and delete a channel they cannot see through the bot and its archive.
+    const memberCanClean = channel
+      .permissionsFor(member)
+      .has([
+        PermissionFlagsBits.ViewChannel,
+        PermissionFlagsBits.ReadMessageHistory,
+        PermissionFlagsBits.ManageMessages,
+      ]);
+
+    if (!memberCanClean) {
+      throw new MemberCannotCleanChannel(channel.id, member.id);
     }
 
     const bot = await interaction.guild?.members.fetchMe();
