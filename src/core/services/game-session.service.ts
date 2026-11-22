@@ -68,6 +68,11 @@ export async function stakeChallenged(sessionId: number, stake: number): Promise
       return false;
     }
 
+    // The stake is overwritten, not added, so a second accept would take points the refund never returns.
+    if (session.challengedStake > 0) {
+      return false;
+    }
+
     if (!(await deductGuildUserPoints(session.guildId, session.challengedId, stake, tx))) {
       return false;
     }

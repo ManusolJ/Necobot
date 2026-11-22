@@ -172,6 +172,8 @@ export class DuelCommand extends Command {
       time: DUEL_PHASE_TIMEOUT_MS,
     });
 
+    let played = false;
+
     collector.on("collect", (button: ButtonInteraction) => {
       void this.guardHandler(guildId, "Duel vs bot failed", async () => {
         if (button.user.id !== member.id) {
@@ -180,9 +182,13 @@ export class DuelCommand extends Command {
         }
 
         const userChoice = customIdToChoice(button.customId);
-        if (!userChoice) {
+        if (!userChoice || played) {
           return;
         }
+
+        // Claimed before the first await, so a double click cannot pay the reward twice.
+        played = true;
+        collector.stop(HANDLED);
 
         const botChoice = pickRandom(RPS_CHOICES);
         const replacements = {
@@ -199,7 +205,6 @@ export class DuelCommand extends Command {
 
         const pool = { draw: DUEL_BOT_DRAW, challenger: DUEL_BOT_WIN, target: DUEL_BOT_LOSE }[outcome];
 
-        collector.stop(HANDLED);
         await button.update(conclude(embed, formatMessage(pickRandom(pool), replacements)));
       });
     });
@@ -290,6 +295,8 @@ export class DuelCommand extends Command {
       time: DUEL_PHASE_TIMEOUT_MS,
     });
 
+    let answered = false;
+
     inviteCollector.on("collect", (button: ButtonInteraction) => {
       void this.guardHandler(guildId, "Duel invite handling failed", async () => {
         if (button.user.id !== target.id) {
@@ -297,27 +304,27 @@ export class DuelCommand extends Command {
           return;
         }
 
-        if (button.customId === DENY_ID) {
-          await cancelDuel(session.id);
-          inviteCollector.stop(HANDLED);
-          await button.update(conclude(inviteEmbed, formatMessage(pickRandom(DUEL_DENIED), mentions)));
+        if ((button.customId !== DENY_ID && button.customId !== ACCEPT_ID) || answered) {
           return;
         }
 
-        if (button.customId !== ACCEPT_ID) {
+        // Claimed before the first await, so a double click cannot accept, or refund, the duel twice.
+        answered = true;
+        inviteCollector.stop(HANDLED);
+
+        if (button.customId === DENY_ID) {
+          await cancelDuel(session.id);
+          await button.update(conclude(inviteEmbed, formatMessage(pickRandom(DUEL_DENIED), mentions)));
           return;
         }
 
         if (!(await acceptDuel(session.id, bet))) {
           await cancelDuel(session.id);
-          inviteCollector.stop(HANDLED);
           await button.update(
             conclude(inviteEmbed, formatMessage(pickRandom(DUEL_TARGET_BROKE), { ...mentions, bet })),
           );
           return;
         }
-
-        inviteCollector.stop(HANDLED);
 
         const rpsEmbed = EmbedBuilder.from(inviteEmbed).setDescription(
           `¡Duelo aceptado! ${mentions.challenger} vs ${mentions.target} por **${bet}** puntos.\n\n` +
@@ -390,6 +397,9 @@ export class DuelCommand extends Command {
           return;
         }
 
+        // Stopped before settling, so the timer cannot also settle the duel as abandoned.
+        collector.stop(HANDLED);
+
         const description = await this.settleDuel(
           sessionId,
           challengerId,
@@ -399,7 +409,6 @@ export class DuelCommand extends Command {
           bet,
         );
 
-        collector.stop(HANDLED);
         await button.update(conclude(baseEmbed, description));
       });
     });
