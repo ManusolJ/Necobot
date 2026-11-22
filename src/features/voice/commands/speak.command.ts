@@ -16,11 +16,13 @@ import { SPEAK_COST } from "../voice.constants.js";
 import { playAudioInVoiceChannel } from "../voice-playback.util.js";
 import { AUDIO_CHOICES, resolveAudioPath } from "../audio-files.util.js";
 
-import type { ChatInputCommandInteraction } from "discord.js";
+import type { VoiceBasedChannel, ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";
 
 import { Command } from "@sapphire/framework";
 import { getVoiceConnection } from "@discordjs/voice";
+
+const speakingGuilds = new Set<string>();
 
 export class SpeakCommand extends Command {
   public constructor(context: Command.LoaderContext, options: Command.Options) {
@@ -54,10 +56,28 @@ export class SpeakCommand extends Command {
       throw new UserNotInVoiceError(interaction.user.id);
     }
 
-    if (getVoiceConnection(guildId)) {
+    if (getVoiceConnection(guildId) || speakingGuilds.has(guildId)) {
       throw new BotVoiceBusyError(guildId);
     }
 
+    // The voice connection only exists once playback starts, so without this reservation two calls made
+    // close together would both pass the check above and both pay.
+    speakingGuilds.add(guildId);
+
+    try {
+      await this.speak(interaction, guildId, member.id, voiceChannel, audioFile);
+    } finally {
+      speakingGuilds.delete(guildId);
+    }
+  }
+
+  private async speak(
+    interaction: ChatInputCommandInteraction,
+    guildId: string,
+    userId: string,
+    voiceChannel: VoiceBasedChannel,
+    audioFile: string,
+  ): Promise<void> {
     const bot = await interaction.guild?.members.fetchMe();
     if (!bot) {
       throw new BotPermissionsNotVerified();
@@ -72,7 +92,7 @@ export class SpeakCommand extends Command {
       throw new Error(`Audio file not in catalog: ${audioFile}`);
     }
 
-    const charged = await subtractPointsFromUser(guildId, member.id, SPEAK_COST);
+    const charged = await subtractPointsFromUser(guildId, userId, SPEAK_COST);
     if (!charged) {
       await interaction.reply(
         `Huh?! ¿Quieres que diga algo? ¿Qué te parece esto?: "No tienes suficientes puntos para hacerme hablar, nyahaha!" Consigue **${SPEAK_COST}** puntos y hablamos.`,
@@ -86,7 +106,7 @@ export class SpeakCommand extends Command {
       await playAudioInVoiceChannel(voiceChannel, audioPath);
     } catch (error) {
       logger.error({ err: error, guildId, audioFile }, "Failed to play audio in voice channel");
-      await sumPointsToUser(guildId, member.id, SPEAK_COST);
+      await sumPointsToUser(guildId, userId, SPEAK_COST);
       await interaction.editReply(
         `${getUserErrorMessage("voice_connection_failed")} Te he devuelto los **${SPEAK_COST}** puntos.`,
       );
