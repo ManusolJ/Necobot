@@ -18,7 +18,8 @@
     "db:generate": "drizzle-kit generate --name",
     "g:command": "tsx scripts/generate.ts command",
     "g:listener": "tsx scripts/generate.ts listener",
-    "g:precondition": "tsx scripts/generate.ts precondition"
+    "g:precondition": "tsx scripts/generate.ts precondition",
+    "vision:calibrate": "tsx scripts/calibrate-vision.ts"
   },
   "author": "Manuel Soler Juan",
   "type": "module",

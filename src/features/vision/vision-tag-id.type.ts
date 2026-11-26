@@ -1,1 +1,21 @@
-export type VisionTagId = "cat" | "dog" | "energy_drink" | "anime";
+export type VisionTagId =
+  | "cat"
+  | "dog"
+  | "fish"
+  | "bird"
+  | "snake"
+  | "pizza"
+  | "cheese"
+  | "banana"
+  | "chili_pepper"
+  | "milk"
+  | "energy_drink"
+  | "necoarc"
+  | "truck"
+  | "dice"
+  | "book"
+  | "bed"
+  | "car"
+  | "plant"
+  | "toilet"
+  | "anime";

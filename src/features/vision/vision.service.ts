@@ -1,51 +1,40 @@
 import type { LabelScore } from "@infrastructure/ai/label-score.type.js";
 
-import { classifyImage } from "@infrastructure/ai/clip.client.js";
+import { classifyImage, warmUpImageClassifier } from "@infrastructure/ai/clip.client.js";
 
 import type { VisionTag } from "./vision-tag.type.js";
-import type { VisionTagId } from "./vision-tag-id.type.js";
 import type { VisionResult } from "./vision-result.type.js";
 
-import { VISION_TAGS, VISION_DISTRACTOR_PROMPTS } from "./vision.constants.js";
+import { VISION_TAGS, VISION_LABEL_GROUPS } from "./vision.constants.js";
 
-const TAG_BY_ID = new Map<VisionTagId, VisionTag>(VISION_TAGS.map((tag) => [tag.id, tag]));
+const TAG_BY_ID = new Map<string, VisionTag>(VISION_TAGS.map((tag) => [tag.id, tag]));
 
-const PROMPT_TO_TAG = new Map<string, VisionTagId>(
-  VISION_TAGS.flatMap((tag) => tag.prompts.map((prompt) => [prompt, tag.id] as const)),
-);
-
-const CANDIDATE_LABELS: readonly string[] = [...PROMPT_TO_TAG.keys(), ...VISION_DISTRACTOR_PROMPTS];
-
-/** Adds up the scores of each tag's prompts and keeps the best tag if it reaches its minConfidence. */
+/** Keeps the best scoring tag if it reaches its minConfidence. Distractor labels are never reported. */
 export function resolveVisionTag(scores: readonly LabelScore[]): VisionResult {
-  const totals = new Map<VisionTagId, number>();
+  let best: { tag: VisionTag; score: number } | undefined;
 
   for (const { label, score } of scores) {
-    const tagId = PROMPT_TO_TAG.get(label);
-    if (tagId !== undefined) {
-      totals.set(tagId, (totals.get(tagId) ?? 0) + score);
+    const tag = TAG_BY_ID.get(label);
+    if (tag && (!best || score > best.score)) {
+      best = { tag, score };
     }
   }
 
-  const best = [...totals.entries()].sort(([, left], [, right]) => right - left)[0];
-
-  if (!best) {
+  if (!best || best.score < best.tag.minConfidence) {
     return { status: "unknown" };
   }
 
-  const [tagId, confidence] = best;
-  const tag = TAG_BY_ID.get(tagId);
+  return { status: "tagged", tagId: best.tag.id, confidence: best.score };
+}
 
-  if (!tag || confidence < tag.minConfidence) {
-    return { status: "unknown" };
-  }
-
-  return { status: "tagged", tagId, confidence };
+/** Loads the model and encodes every tag's prompts on boot, so scans only run the image side. Never throws. */
+export async function warmUpVision(): Promise<void> {
+  await warmUpImageClassifier(VISION_LABEL_GROUPS);
 }
 
 /** "unavailable" means the classifier failed; "unknown" means it ran and recognised nothing. */
 export async function analyzeImage(image: Blob): Promise<VisionResult> {
-  const scores = await classifyImage(image, CANDIDATE_LABELS);
+  const scores = await classifyImage(image, VISION_LABEL_GROUPS);
 
   if (!scores) {
     return { status: "unavailable" };
