@@ -20,6 +20,8 @@ export default tseslint.config(
     rules: {
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
       "@typescript-eslint/consistent-type-imports": "error",
+      // Object shapes are interfaces; unions, intersections and aliases stay types.
+      "@typescript-eslint/consistent-type-definitions": ["error", "interface"],
       "no-console": "error",
       "perfectionist/sort-imports": [
         "error",

@@ -1,3 +1,5 @@
+import type { GameSession } from "@infrastructure/database/schema/game-session.schema.js";
+
 import {
   openGameSession,
   stakeChallenged,
@@ -6,10 +8,7 @@ import {
   attachGameSessionMessage,
 } from "@core/services/game-session.service.js";
 
-import type { GameSession } from "@shared/types/game-session.type.js";
-
-import type { RpsChoice } from "./rps-choice.type.js";
-import type { RpsOutcome } from "./rps-outcome.type.js";
+import type { RpsChoice, RpsOutcome } from "./duel.types.js";
 
 export const RPS_CHOICES: readonly RpsChoice[] = ["rock", "paper", "scissors"];
 

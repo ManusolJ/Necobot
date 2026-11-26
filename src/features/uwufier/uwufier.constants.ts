@@ -1,4 +1,4 @@
-import { DISCORD_MAX_MESSAGE_LENGTH } from "@shared/consts/config.constants.js";
+import { DISCORD_MAX_MESSAGE_LENGTH } from "@shared/constants/config.constants.js";
 
 export const UWUFY_COST = 50;
 

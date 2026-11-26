@@ -1,8 +1,6 @@
 import { logger } from "@infrastructure/config/logger.config.js";
 
-import type { RedditPost } from "./reddit-post.type.js";
-import type { RedditTimeframe } from "./reddit-timeframe.type.js";
-import type { RedditListingResponse } from "./reddit-listing-response.type.js";
+import type { RedditPost, RedditTimeframe, RedditListingResponse } from "./reddit.types.js";
 
 import { getSession, invalidateSession, buildAndroidHeaders } from "./reddit-auth.js";
 import {

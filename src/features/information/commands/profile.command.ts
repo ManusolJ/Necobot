@@ -1,7 +1,7 @@
 import { getGuildUser } from "@core/services/user.service.js";
 
 import { requireGuildMember } from "@shared/utils/guild-context.util.js";
-import { BOT_DISPLAY_NAME, EMBED_COLOR } from "@shared/consts/branding.constants.js";
+import { BOT_DISPLAY_NAME, EMBED_COLOR } from "@shared/constants/branding.constants.js";
 
 import type { ChatInputCommandInteraction } from "discord.js";
 import type { ApplicationCommandRegistry, Awaitable } from "@sapphire/framework";

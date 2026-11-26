@@ -1,6 +1,6 @@
-import type { BookVolume } from "@infrastructure/books/book-volume.type.js";
+import type { BookVolume } from "@infrastructure/books/google-books.types.js";
 
-import type { BookRequest } from "@features/book-info/book-request.type.js";
+import type { BookRequest } from "@features/book-info/book-info.types.js";
 
 import {
   pickEdition,

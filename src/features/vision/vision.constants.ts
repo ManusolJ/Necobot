@@ -1,6 +1,6 @@
-import type { LabelGroup } from "@infrastructure/ai/label-group.type.js";
+import type { LabelGroup } from "@infrastructure/ai/clip.types.js";
 
-import type { VisionTag } from "./vision-tag.type.js";
+import type { VisionTag } from "./vision.types.js";
 
 export const VISION_IMAGE_MAX_BYTES = 8 * 1024 * 1024;
 

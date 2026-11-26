@@ -3,15 +3,15 @@ import { logger } from "@infrastructure/config/logger.config.js";
 import { getGuildSettings } from "@core/services/guild.service.js";
 import { getGuildUser, grantPoints } from "@core/services/user.service.js";
 
-import type { CustomDeniedMessages } from "@shared/types/denied-messages.type.js";
+import type { CustomDeniedMessages } from "@shared/types/command.types.js";
 
 import { pickRandom } from "@shared/utils/pick-random.util.js";
-import { EMBED_COLOR } from "@shared/consts/branding.constants.js";
 import { formatMessage } from "@shared/utils/format-message.util.js";
+import { EMBED_COLOR } from "@shared/constants/branding.constants.js";
 import { requireGuildMember, requireBotMember } from "@shared/utils/guild-context.util.js";
 import { botCanSendMessagesInChannel } from "@shared/utils/verify-bot-permissions.util.js";
 
-import type { RpsChoice } from "../rps-choice.type.js";
+import type { RpsChoice } from "../duel.types.js";
 
 import { DUEL_MAX_BET, DUEL_DEFAULT_BET, DUEL_VS_BOT_REWARD, DUEL_PHASE_TIMEOUT_MS } from "../duel.constants.js";
 import {

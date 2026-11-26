@@ -1,4 +1,4 @@
-import type { RpsChoice } from "@features/duel/rps-choice.type.js";
+import type { RpsChoice } from "@features/duel/duel.types.js";
 
 import { RPS_CHOICES, resolveRps } from "@features/duel/duel.service.js";
 

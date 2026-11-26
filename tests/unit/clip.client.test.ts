@@ -1,4 +1,4 @@
-import type { LabelGroup } from "@infrastructure/ai/label-group.type.js";
+import type { LabelGroup } from "@infrastructure/ai/clip.types.js";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

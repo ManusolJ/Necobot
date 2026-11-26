@@ -1,4 +1,4 @@
-import { BOT_TIMEZONE } from "@shared/consts/config.constants.js";
+import { BOT_TIMEZONE } from "@shared/constants/config.constants.js";
 
 import { DateTime } from "luxon";
 

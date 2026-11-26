@@ -1,7 +1,7 @@
 import { formatMessage } from "@shared/utils/format-message.util.js";
-import { DISCORD_MAX_MESSAGE_LENGTH } from "@shared/consts/config.constants.js";
+import { DISCORD_MAX_MESSAGE_LENGTH } from "@shared/constants/config.constants.js";
 
-import type { ArchivedMessage } from "./archived-message.type.js";
+import type { ArchivedMessage } from "./moderation.types.js";
 
 import { ARCHIVE_THREAD_NAME } from "./moderation.messages.js";
 import {

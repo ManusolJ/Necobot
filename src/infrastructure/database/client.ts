@@ -5,9 +5,12 @@ import {
   DATABASE_IDLE_TIMEOUT_MS,
   DATABASE_APPLICATION_NAME,
   DATABASE_CONNECTION_TIMEOUT_MS,
-} from "@shared/consts/config.constants.js";
+} from "@shared/constants/config.constants.js";
 
 import * as schema from "./schema/index.js";
+
+import type { PgDatabase } from "drizzle-orm/pg-core";
+import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
 
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -26,6 +29,9 @@ pool.on("error", (error) => {
 
 /** Shared Drizzle client. Repositories use it by default; pass a transaction instead to join one. */
 export const db = drizzle({ client: pool, schema });
+
+/** `db` or an open transaction. Repository functions take one last, so callers can group writes in one transaction. */
+export type DbExecutor = PgDatabase<NodePgQueryResultHKT, typeof schema>;
 
 export async function closeDatabase(): Promise<void> {
   await pool.end();

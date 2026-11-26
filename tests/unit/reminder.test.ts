@@ -1,6 +1,6 @@
 import { logger } from "@infrastructure/config/logger.config.js";
 
-import type { ReminderPayload } from "@features/reminders/reminder-payload.type.js";
+import type { ReminderPayload } from "@features/reminders/reminder.types.js";
 
 import { MAX_PENDING_REMINDERS } from "@features/reminders/reminder.constants.js";
 

@@ -7,7 +7,7 @@ import {
   restoreUwufiedMessage,
 } from "@core/services/user.service.js";
 
-import { BOT_DISPLAY_NAME } from "@shared/consts/branding.constants.js";
+import { BOT_DISPLAY_NAME } from "@shared/constants/branding.constants.js";
 import { botCanRewriteMessages } from "@shared/utils/verify-bot-permissions.util.js";
 
 import { uwuifyText } from "../uwufier.service.js";

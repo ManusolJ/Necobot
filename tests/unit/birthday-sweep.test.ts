@@ -1,6 +1,6 @@
-import type { GuildUser } from "@shared/types/guild-user.type.js";
+import type { GuildUser } from "@core/types/user.types.js";
 
-import { BOT_TIMEZONE } from "@shared/consts/config.constants.js";
+import { BOT_TIMEZONE } from "@shared/constants/config.constants.js";
 
 import { BIRTHDAY_GIFT_POINTS, BIRTHDAY_WARNING_DAYS } from "@features/birthday/birthday.constants.js";
 

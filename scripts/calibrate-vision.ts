@@ -11,7 +11,7 @@
 import { normalizedRows, scoreLabelGroups } from "@infrastructure/ai/clip-scoring.util.js";
 import { CLIP_LOGIT_SCALE, VISION_MODEL_NAME, VISION_MODEL_CACHE_DIR } from "@infrastructure/ai/clip.constants.js";
 
-import type { VisionTagId } from "@features/vision/vision-tag-id.type.js";
+import type { VisionTagId } from "@features/vision/vision.types.js";
 
 import { VISION_TAGS, VISION_LABEL_GROUPS } from "@features/vision/vision.constants.js";
 

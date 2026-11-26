@@ -2,7 +2,7 @@ import { logger } from "@infrastructure/config/logger.config.js";
 
 import { pickRandom } from "@shared/utils/pick-random.util.js";
 
-import type { RedditSession } from "./reddit-session.type.js";
+import type { RedditSession } from "./reddit.types.js";
 
 import {
   REDDIT_TOKEN_URL,

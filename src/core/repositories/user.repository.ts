@@ -1,11 +1,9 @@
+import type { DbExecutor } from "@infrastructure/database/client.js";
+
 import { db } from "@infrastructure/database/client.js";
 import { userData, userState, userStats } from "@infrastructure/database/schema/user.schema.js";
 
-import type { Birthday } from "@shared/types/birthday.type.js";
-import type { GuildUser } from "@shared/types/guild-user.type.js";
-import type { DbExecutor } from "@shared/types/db-executor.type.js";
-import type { DailyStampColumn } from "@shared/types/daily-stamp-column.type.js";
-import type { GuildUserCounterDeltas } from "@shared/types/counter-deltas.type.js";
+import type { Birthday, GuildUser } from "@core/types/user.types.js";
 
 import type { SQL } from "drizzle-orm";
 import type { PgTable, PgUpdateSetSource } from "drizzle-orm/pg-core";
@@ -17,21 +15,33 @@ import { and, asc, eq, gt, gte, inArray, isNull, lt, ne, or, sql } from "drizzle
 
 type UserTable = typeof userData | typeof userState | typeof userStats;
 
+type DailyStampColumn = typeof userState.lastDrunkAt | typeof userState.lastBeggedAt;
+
+interface GuildUserCounterDeltas {
+  points?: number;
+  timesBegged?: number;
+  timesSlapped?: number;
+  scannedThings?: number;
+  activatedMines?: number;
+  monstersDrunk?: number;
+  historicalPoints?: number;
+}
+
 /**
  * values: inserted for a new row. set: applied to an existing row (defaults to values).
  * setWhere: the update to an existing row only runs when this holds.
  */
-type RowWrite<TTable extends UserTable> = {
+interface RowWrite<TTable extends UserTable> {
   values: Omit<TTable["$inferInsert"], "guildId" | "userId">;
   set?: PgUpdateSetSource<TTable>;
   setWhere?: SQL;
-};
+}
 
-type GuildUserWrite = {
+interface GuildUserWrite {
   data?: RowWrite<typeof userData> | undefined;
   state?: RowWrite<typeof userState> | undefined;
   stats?: RowWrite<typeof userStats> | undefined;
-};
+}
 
 const STATS_COUNTERS = ["timesBegged", "timesSlapped", "scannedThings", "activatedMines", "monstersDrunk"] as const;
 

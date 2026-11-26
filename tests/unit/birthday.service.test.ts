@@ -1,4 +1,4 @@
-import { BOT_TIMEZONE } from "@shared/consts/config.constants.js";
+import { BOT_TIMEZONE } from "@shared/constants/config.constants.js";
 import { formatMessage } from "@shared/utils/format-message.util.js";
 
 import { CHEER_MESSAGES } from "@features/cheer/cheer.messages.js";

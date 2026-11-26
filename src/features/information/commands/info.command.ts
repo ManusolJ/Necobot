@@ -1,4 +1,4 @@
-import { BOT_DISPLAY_NAME, EMBED_COLOR } from "@shared/consts/branding.constants.js";
+import { BOT_DISPLAY_NAME, EMBED_COLOR } from "@shared/constants/branding.constants.js";
 
 import { INFO_EMBED_INTRO, INFO_EMBED_TITLE, INFO_COMMAND_GROUPS } from "../information.constants.js";
 

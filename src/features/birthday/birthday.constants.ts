@@ -1,6 +1,6 @@
-import type { Birthday } from "@shared/types/birthday.type.js";
+import type { Birthday } from "@core/types/user.types.js";
 
-import { DISCORD_MAX_MESSAGE_LENGTH } from "@shared/consts/config.constants.js";
+import { DISCORD_MAX_MESSAGE_LENGTH } from "@shared/constants/config.constants.js";
 
 export const BIRTHDAY_WARNING_DAYS = 7;
 

@@ -23,3 +23,6 @@ export const gameSessions = pgTable("game_sessions", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
   completedAt: timestamp("completed_at", { withTimezone: true }),
 });
+
+export type GameSession = typeof gameSessions.$inferSelect;
+export type GameSessionInsert = typeof gameSessions.$inferInsert;

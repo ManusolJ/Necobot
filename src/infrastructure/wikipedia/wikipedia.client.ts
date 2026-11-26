@@ -1,9 +1,11 @@
 import { logger } from "@infrastructure/config/logger.config.js";
 
-import type { WorkSummary } from "./work-summary.type.js";
-import type { WikidataSearchResponse } from "./wikidata-search-response.type.js";
-import type { WikidataEntitiesResponse } from "./wikidata-entities-response.type.js";
-import type { WikipediaSummaryResponse } from "./wikipedia-summary-response.type.js";
+import type {
+  WorkSummary,
+  WikidataSearchResponse,
+  WikidataEntitiesResponse,
+  WikipediaSummaryResponse,
+} from "./wikipedia.types.js";
 
 import {
   WIKIDATA_API_URL,

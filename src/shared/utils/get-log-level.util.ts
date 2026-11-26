@@ -1,4 +1,4 @@
-import type { LogLevelName } from "@shared/types/log-level-name.type.js";
+import type { LogLevelName } from "@shared/constants/config.constants.js";
 
 import { LogLevel } from "@sapphire/framework";
 

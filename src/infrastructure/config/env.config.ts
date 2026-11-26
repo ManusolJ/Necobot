@@ -4,7 +4,7 @@ import {
   REDIS_DEFAULT_HOST,
   REDIS_DEFAULT_PORT,
   DATABASE_DEFAULT_POOL_SIZE,
-} from "@shared/consts/config.constants.js";
+} from "@shared/constants/config.constants.js";
 
 import "dotenv/config";
 

@@ -1,7 +1,7 @@
-import type { BookVolume } from "@infrastructure/books/book-volume.type.js";
-import type { WorkSummary } from "@infrastructure/wikipedia/work-summary.type.js";
+import type { BookVolume } from "@infrastructure/books/google-books.types.js";
+import type { WorkSummary } from "@infrastructure/wikipedia/wikipedia.types.js";
 
-import type { BookDetails } from "@features/book-info/book-details.type.js";
+import type { BookDetails } from "@features/book-info/book-info.types.js";
 
 import { BOOK_SYNOPSIS_MAX_LENGTH } from "@features/book-info/book-info.constants.js";
 import {

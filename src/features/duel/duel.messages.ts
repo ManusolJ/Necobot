@@ -1,4 +1,4 @@
-import type { RpsChoice } from "./rps-choice.type.js";
+import type { RpsChoice } from "./duel.types.js";
 
 export const CHOICE_BUTTON: Record<RpsChoice, { label: string; emoji: string }> = {
   rock: { label: "Piedra", emoji: "🪨" },

@@ -1,4 +1,4 @@
-import type { Segment } from "./uwu-segment.type.js";
+import type { Segment } from "./uwufier.types.js";
 
 import { UWUFY_WORDS_CHANCE, UWUFY_SPACES_CHANCE, UWUFY_EXCLAMATIONS_CHANCE } from "./uwufier.constants.js";
 

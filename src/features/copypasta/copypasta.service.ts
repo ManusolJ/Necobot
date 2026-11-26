@@ -1,8 +1,8 @@
-import type { RedditPost } from "@infrastructure/reddit/reddit-post.type.js";
+import type { RedditPost } from "@infrastructure/reddit/reddit.types.js";
 
 import { getPostedCopypastaIds } from "@core/services/copypasta-history.service.js";
 
-import { DISCORD_MAX_MESSAGE_LENGTH } from "@shared/consts/config.constants.js";
+import { DISCORD_MAX_MESSAGE_LENGTH } from "@shared/constants/config.constants.js";
 
 import { COPYPASTA_MIN_LENGTH, COPYPASTA_MAX_LENGTH, COPYPASTA_MEMORY_DAYS } from "./copypasta.constants.js";
 

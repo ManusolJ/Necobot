@@ -1,4 +1,4 @@
-import type { SlapResult } from "./slap-result.type.js";
+import type { SlapResult } from "./slap.types.js";
 
 export const SLAP_COST = 5;
 

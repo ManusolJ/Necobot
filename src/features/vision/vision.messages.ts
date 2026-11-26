@@ -1,4 +1,4 @@
-import type { VisionTagId } from "./vision-tag-id.type.js";
+import type { VisionTagId } from "./vision.types.js";
 
 export const VISION_TAG_MESSAGES: Record<VisionTagId, readonly string[]> = {
   cat: [

@@ -1,7 +1,7 @@
+import type { DbExecutor } from "@infrastructure/database/client.js";
+
 import { db } from "@infrastructure/database/client.js";
 import { copypastaPosts } from "@infrastructure/database/schema/copypasta.schema.js";
-
-import type { DbExecutor } from "@shared/types/db-executor.type.js";
 
 import { gte } from "drizzle-orm";
 

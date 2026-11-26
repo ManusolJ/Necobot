@@ -5,7 +5,7 @@ import { CopypastaFetchError, CopypastaDeliveryError } from "@infrastructure/err
 import { getChannelsByPurpose } from "@core/services/guild.service.js";
 import { markCopypastaPosted } from "@core/services/copypasta-history.service.js";
 
-import { BOT_TIMEZONE } from "@shared/consts/config.constants.js";
+import { BOT_TIMEZONE } from "@shared/constants/config.constants.js";
 
 import { pickCopypasta, formatCopypasta } from "../copypasta.service.js";
 import {

@@ -43,7 +43,7 @@ const command = new CleanCommand(
   {},
 );
 
-type StubMessage = {
+interface StubMessage {
   id: string;
   content: string;
   createdAt: Date;
@@ -51,7 +51,7 @@ type StubMessage = {
   bulkDeletable: boolean;
   author: { tag: string };
   attachments: Collection<string, { name: string }>;
-};
+}
 
 function stubMessage(id: string, createdTimestamp: number, bulkDeletable = true): StubMessage {
   return {

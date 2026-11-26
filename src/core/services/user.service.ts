@@ -1,6 +1,8 @@
 import { db } from "@infrastructure/database/client.js";
 import { GuildUserPersistError } from "@infrastructure/errors/domain.errors.js";
 
+import type { Birthday, GuildUser } from "@core/types/user.types.js";
+
 import {
   findGuildUser,
   recordBegAttempt,
@@ -22,9 +24,6 @@ import {
   findGuildUserUwufiedMessagesLeft,
   lockGuildUserBalances,
 } from "@core/repositories/user.repository.js";
-
-import type { Birthday } from "@shared/types/birthday.type.js";
-import type { GuildUser } from "@shared/types/guild-user.type.js";
 
 import { nowInBotZone } from "@shared/utils/calendar.util.js";
 

@@ -1,7 +1,7 @@
 import { env } from "@infrastructure/config/env.config.js";
 import { logger } from "@infrastructure/config/logger.config.js";
 
-import type { ChatMessage } from "./chat-message.type.js";
+import type { ChatMessage } from "./ollama.types.js";
 
 import {
   AI_MODEL_NAME,

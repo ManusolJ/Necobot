@@ -25,6 +25,8 @@ export const userData = pgTable(
   (table) => [primaryKey({ columns: [table.guildId, table.userId] })],
 );
 
+export type UserData = typeof userData.$inferSelect;
+
 /** What a member has now: balance and daily cooldowns. Points can go negative after penalties. */
 export const userState = pgTable(
   "user_state",
@@ -47,6 +49,8 @@ export const userState = pgTable(
   ],
 );
 
+export type UserState = typeof userState.$inferSelect;
+
 /** Lifetime counters shown on /profile. historicalPoints counts points the bot granted, not transfers or refunds. */
 export const userStats = pgTable(
   "user_stats",
@@ -68,3 +72,5 @@ export const userStats = pgTable(
     }).onDelete("cascade"),
   ],
 );
+
+export type UserStats = typeof userStats.$inferSelect;

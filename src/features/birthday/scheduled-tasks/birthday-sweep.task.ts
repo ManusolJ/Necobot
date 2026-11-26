@@ -1,4 +1,4 @@
-import { BOT_TIMEZONE } from "@shared/consts/config.constants.js";
+import { BOT_TIMEZONE } from "@shared/constants/config.constants.js";
 
 import { runBirthdaySweep } from "../birthday.service.js";
 import { BIRTHDAY_CRON, BIRTHDAY_RETRY_DELAY_MS, BIRTHDAY_RETRY_ATTEMPTS } from "../birthday.constants.js";

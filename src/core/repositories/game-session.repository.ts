@@ -1,9 +1,8 @@
+import type { DbExecutor } from "@infrastructure/database/client.js";
+import type { GameSession, GameSessionInsert } from "@infrastructure/database/schema/game-session.schema.js";
+
 import { db } from "@infrastructure/database/client.js";
 import { gameSessions } from "@infrastructure/database/schema/game-session.schema.js";
-
-import type { DbExecutor } from "@shared/types/db-executor.type.js";
-import type { GameSession } from "@shared/types/game-session.type.js";
-import type { GameSessionInsert } from "@shared/types/game-session-insert.type.js";
 
 import { and, eq, isNull } from "drizzle-orm";
 

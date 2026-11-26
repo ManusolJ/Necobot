@@ -35,7 +35,10 @@ const command = new UwufierCommand(
   {},
 );
 
-type Reply = { content?: string; flags?: number };
+interface Reply {
+  content?: string;
+  flags?: number;
+}
 
 let reply: ReturnType<typeof vi.fn>;
 

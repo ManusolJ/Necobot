@@ -1,5 +1,4 @@
-import type { LabelScore } from "./label-score.type.js";
-import type { LabelGroup } from "./label-group.type.js";
+import type { LabelScore, LabelGroup } from "./clip.types.js";
 
 /** Scales a vector to length 1, so a dot product between two of them is their cosine similarity. */
 export function normalize(vector: Float32Array): Float32Array {

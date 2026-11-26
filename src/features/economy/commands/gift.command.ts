@@ -1,6 +1,6 @@
 import { transferPoints } from "@core/services/user.service.js";
 
-import type { CustomDeniedMessages } from "@shared/types/denied-messages.type.js";
+import type { CustomDeniedMessages } from "@shared/types/command.types.js";
 
 import { formatMessage } from "@shared/utils/format-message.util.js";
 import { requireGuildMember } from "@shared/utils/guild-context.util.js";

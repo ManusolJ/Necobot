@@ -1,6 +1,6 @@
-import type { RedditPost } from "@infrastructure/reddit/reddit-post.type.js";
+import type { RedditPost } from "@infrastructure/reddit/reddit.types.js";
 
-import { DISCORD_MAX_MESSAGE_LENGTH } from "@shared/consts/config.constants.js";
+import { DISCORD_MAX_MESSAGE_LENGTH } from "@shared/constants/config.constants.js";
 
 import {
   COPYPASTA_MIN_LENGTH,

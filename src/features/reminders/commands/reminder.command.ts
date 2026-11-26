@@ -1,7 +1,6 @@
 import { formatMessage } from "@shared/utils/format-message.util.js";
 
-import type { ReminderUnit } from "../reminder-unit.type.js";
-import type { ReminderPayload } from "../reminder-payload.type.js";
+import type { ReminderUnit, ReminderPayload } from "../reminder.types.js";
 
 import { MAX_PENDING_REMINDERS } from "../reminder.constants.js";
 import { REMINDER_LIMIT_REACHED } from "../reminder.messages.js";

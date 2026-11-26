@@ -37,7 +37,11 @@ const command = new SlapCommand(
   {},
 );
 
-type Reply = { content?: string; files?: unknown[]; flags?: number };
+interface Reply {
+  content?: string;
+  files?: unknown[];
+  flags?: number;
+}
 
 let reply: ReturnType<typeof vi.fn>;
 

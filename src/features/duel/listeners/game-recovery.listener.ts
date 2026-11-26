@@ -1,10 +1,10 @@
+import type { GameSession } from "@infrastructure/database/schema/game-session.schema.js";
+
 import { logger } from "@infrastructure/config/logger.config.js";
 
 import { recoverOpenGameSessions } from "@core/services/game-session.service.js";
 
-import type { GameSession } from "@shared/types/game-session.type.js";
-
-import { EMBED_COLOR } from "@shared/consts/branding.constants.js";
+import { EMBED_COLOR } from "@shared/constants/branding.constants.js";
 
 import { DUEL_RECOVERED } from "../duel.messages.js";
 

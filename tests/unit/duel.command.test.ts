@@ -50,7 +50,10 @@ const command = new DuelCommand(
   {},
 );
 
-type Reply = { content?: string; flags?: number };
+interface Reply {
+  content?: string;
+  flags?: number;
+}
 
 let reply: ReturnType<typeof vi.fn>;
 let send: ReturnType<typeof vi.fn>;

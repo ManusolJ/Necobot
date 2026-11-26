@@ -100,7 +100,11 @@ describe("MinefieldCommand", () => {
 });
 
 describe("MinefieldTriggerListener", () => {
-  type MemberStub = { displayName: string; moderatable: boolean; isAdmin: boolean };
+  interface MemberStub {
+    displayName: string;
+    moderatable: boolean;
+    isAdmin: boolean;
+  }
 
   function stubMessage(
     overrides: { channelId?: string; bot?: boolean; inGuild?: boolean; member?: Partial<MemberStub> | null } = {},

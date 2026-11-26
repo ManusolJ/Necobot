@@ -1,4 +1,4 @@
-import type { LabelScore } from "@infrastructure/ai/label-score.type.js";
+import type { LabelScore } from "@infrastructure/ai/clip.types.js";
 
 import { VISION_TAG_MESSAGES } from "@features/vision/vision.messages.js";
 import { VISION_TAGS, VISION_LABEL_GROUPS, VISION_DISTRACTOR_PROMPTS } from "@features/vision/vision.constants.js";

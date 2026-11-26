@@ -2,8 +2,7 @@ import { logger } from "@infrastructure/config/logger.config.js";
 
 import { createSerialQueue } from "@shared/utils/serial-queue.util.js";
 
-import type { LabelScore } from "./label-score.type.js";
-import type { LabelGroup } from "./label-group.type.js";
+import type { LabelScore, LabelGroup } from "./clip.types.js";
 
 import { normalizedRows, scoreLabelGroups } from "./clip-scoring.util.js";
 import { CLIP_LOGIT_SCALE, VISION_MODEL_NAME, VISION_MODEL_CACHE_DIR } from "./clip.constants.js";

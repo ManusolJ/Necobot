@@ -9,8 +9,8 @@ import {
 import { getGuildChannel } from "@core/services/guild.service.js";
 
 import { nowInBotZone } from "@shared/utils/calendar.util.js";
-import { EMBED_COLOR } from "@shared/consts/branding.constants.js";
 import { formatMessage } from "@shared/utils/format-message.util.js";
+import { EMBED_COLOR } from "@shared/constants/branding.constants.js";
 import { requireGuildMember, requireBotMember } from "@shared/utils/guild-context.util.js";
 import { botCanCleanChannel, botCanArchiveInChannel } from "@shared/utils/verify-bot-permissions.util.js";
 
@@ -63,7 +63,11 @@ const CANCEL_ID = "clean-cancel";
 
 const THREAD_DATE_FORMAT = "dd/MM/yyyy HH:mm";
 
-type CleanResult = { deleted: number; skipped: number; thread?: ThreadChannel };
+interface CleanResult {
+  deleted: number;
+  skipped: number;
+  thread?: ThreadChannel;
+}
 
 /**
  * /clean, bulk-deletes the last N messages of a channel, or N from a given message onwards.

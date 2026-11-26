@@ -1,8 +1,8 @@
 import { logger } from "@infrastructure/config/logger.config.js";
 
-import { creditPoints, subtractPointsFromUser } from "@core/services/user.service.js";
+import type { GuildUser } from "@core/types/user.types.js";
 
-import type { GuildUser } from "@shared/types/guild-user.type.js";
+import { creditPoints, subtractPointsFromUser } from "@core/services/user.service.js";
 
 export type PaidActionOutcome<T> = { paid: false } | { paid: true; balance: GuildUser; result: T };
 

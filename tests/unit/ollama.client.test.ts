@@ -1,4 +1,4 @@
-import type { ChatMessage } from "@infrastructure/ai/chat-message.type.js";
+import type { ChatMessage } from "@infrastructure/ai/ollama.types.js";
 
 import { logger } from "@infrastructure/config/logger.config.js";
 import { requestChatCompletion } from "@infrastructure/ai/ollama.client.js";

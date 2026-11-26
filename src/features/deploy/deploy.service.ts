@@ -1,5 +1,4 @@
-import type { Client } from "discord.js";
-import type { RESTPostAPIApplicationCommandsJSONBody } from "discord.js";
+import type { Client, RESTPostAPIApplicationCommandsJSONBody } from "discord.js";
 import type { RESTGetAPIApplicationCommandsResult } from "discord-api-types/v10";
 
 import { Routes } from "discord.js";

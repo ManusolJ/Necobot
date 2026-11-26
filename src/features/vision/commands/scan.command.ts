@@ -4,7 +4,7 @@ import { pickRandom } from "@shared/utils/pick-random.util.js";
 import { formatMessage } from "@shared/utils/format-message.util.js";
 import { requireGuildMember } from "@shared/utils/guild-context.util.js";
 
-import type { VisionResult } from "../vision-result.type.js";
+import type { VisionResult } from "../vision.types.js";
 
 import { analyzeImage } from "../vision.service.js";
 import { assertSupportedImage, downloadImage } from "../image-attachment.util.js";

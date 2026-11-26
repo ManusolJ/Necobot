@@ -1,6 +1,6 @@
 import { logger } from "@infrastructure/config/logger.config.js";
 
-import type { CustomDeniedMessages } from "@shared/types/denied-messages.type.js";
+import type { CustomDeniedMessages } from "@shared/types/command.types.js";
 
 import { safeReply } from "@shared/utils/safe-reply.util.js";
 import { formatMessage } from "@shared/utils/format-message.util.js";

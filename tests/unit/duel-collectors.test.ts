@@ -79,12 +79,12 @@ class FakeCollector extends EventEmitter {
   }
 }
 
-type Button = {
+interface Button {
   user: { id: string };
   customId: string;
   reply: ReturnType<typeof vi.fn>;
   update: ReturnType<typeof vi.fn>;
-};
+}
 
 function press(userId: string, customId: string): Button {
   return {

@@ -80,7 +80,11 @@ const FOLDERS: Record<PieceType, string> = {
 const SLASH_NAME_PATTERN = /^[-_\p{Ll}\p{N}]{1,32}$/u;
 const SAFE_SEGMENT_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
-type EventSignature = { params: string; typeImports: readonly string[]; logFields: string };
+interface EventSignature {
+  params: string;
+  typeImports: readonly string[];
+  logFields: string;
+}
 
 const EVENT_SIGNATURES: Record<string, EventSignature> = {
   ClientReady: { params: "", typeImports: [], logFields: "" },

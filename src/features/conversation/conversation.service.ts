@@ -1,8 +1,8 @@
-import type { ChatMessage } from "@infrastructure/ai/chat-message.type.js";
+import type { ChatMessage } from "@infrastructure/ai/ollama.types.js";
 
 import { requestChatCompletion } from "@infrastructure/ai/ollama.client.js";
 
-import type { ChannelConversation } from "./channel-conversation.type.js";
+import type { ChannelConversation } from "./conversation.types.js";
 
 import { AI_HISTORY_TTL_MS, AI_HISTORY_MAX_MESSAGES } from "./conversation.constants.js";
 

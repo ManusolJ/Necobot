@@ -1,4 +1,4 @@
-import type { ChannelPurpose } from "@shared/types/channel-purpose.type.js";
+import type { ChannelPurpose } from "@infrastructure/database/schema/guild.schema.js";
 
 export const CHANNEL_PURPOSES: { name: string; value: ChannelPurpose }[] = [
   { name: "Canal del Bot", value: "bot" },

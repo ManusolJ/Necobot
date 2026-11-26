@@ -1,9 +1,8 @@
-import type { LabelScore } from "@infrastructure/ai/label-score.type.js";
+import type { LabelScore } from "@infrastructure/ai/clip.types.js";
 
 import { classifyImage, warmUpImageClassifier } from "@infrastructure/ai/clip.client.js";
 
-import type { VisionTag } from "./vision-tag.type.js";
-import type { VisionResult } from "./vision-result.type.js";
+import type { VisionTag, VisionResult } from "./vision.types.js";
 
 import { VISION_TAGS, VISION_LABEL_GROUPS } from "./vision.constants.js";
 

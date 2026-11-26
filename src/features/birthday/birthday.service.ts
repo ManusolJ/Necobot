@@ -1,10 +1,9 @@
 import { logger } from "@infrastructure/config/logger.config.js";
 
+import type { Birthday, GuildUser } from "@core/types/user.types.js";
+
 import { getGuildSettings } from "@core/services/guild.service.js";
 import { claimBirthdayGift, claimBirthdayWarning, getUsersWithBirthday } from "@core/services/user.service.js";
-
-import type { Birthday } from "@shared/types/birthday.type.js";
-import type { GuildUser } from "@shared/types/guild-user.type.js";
 
 import { pickRandom } from "@shared/utils/pick-random.util.js";
 import { formatMessage } from "@shared/utils/format-message.util.js";

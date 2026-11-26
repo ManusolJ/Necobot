@@ -4,7 +4,7 @@ import { MINE_COST } from "@features/minefield/minefield.constants.js";
 import { UWUFY_COST, UWUFY_MESSAGE_COUNT } from "@features/uwufier/uwufier.constants.js";
 import { PUNISH_PERCENT, CLEANUP_MESSAGE_COUNT } from "@features/moderation/moderation.constants.js";
 
-import type { CommandGroup } from "./command-group.type.js";
+import type { CommandGroup } from "./information.types.js";
 
 export const INFO_EMBED_TITLE = "Mis comandos";
 

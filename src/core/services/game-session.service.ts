@@ -1,3 +1,6 @@
+import type { DbExecutor } from "@infrastructure/database/client.js";
+import type { GameSession } from "@infrastructure/database/schema/game-session.schema.js";
+
 import { db } from "@infrastructure/database/client.js";
 import { GameSessionPersistError } from "@infrastructure/errors/domain.errors.js";
 
@@ -16,9 +19,7 @@ import {
   setGameSessionChallengedStake,
 } from "@core/repositories/game-session.repository.js";
 
-import type { GameKind } from "@shared/types/game-kind.type.js";
-import type { DbExecutor } from "@shared/types/db-executor.type.js";
-import type { GameSession } from "@shared/types/game-session.type.js";
+type GameKind = "duel";
 
 // Games that hold points. openGameSession takes the challenger's stake, stakeChallenged takes the other
 // player's, and settleGameSession pays out and closes. refundGameSession returns every stake.

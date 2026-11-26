@@ -1,4 +1,4 @@
-import type { ArchivedMessage } from "@features/moderation/archived-message.type.js";
+import type { ArchivedMessage } from "@features/moderation/moderation.types.js";
 
 import { ARCHIVE_EMPTY_CONTENT, ARCHIVE_THREAD_NAME_MAX_LENGTH } from "@features/moderation/moderation.constants.js";
 import {

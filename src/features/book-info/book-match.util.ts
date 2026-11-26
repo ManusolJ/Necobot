@@ -1,7 +1,6 @@
-import type { BookVolume } from "@infrastructure/books/book-volume.type.js";
+import type { BookVolume } from "@infrastructure/books/google-books.types.js";
 
-import type { BookRequest } from "./book-request.type.js";
-import type { EditionPick } from "./edition-pick.type.js";
+import type { BookRequest, EditionPick } from "./book-info.types.js";
 
 import {
   BOOK_MIN_LANGUAGE_HITS,
