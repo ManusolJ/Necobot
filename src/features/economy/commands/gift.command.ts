@@ -3,6 +3,7 @@ import { transferPoints } from "@core/services/user.service.js";
 import type { CustomDeniedMessages } from "@shared/types/command.types.js";
 
 import { formatMessage } from "@shared/utils/format-message.util.js";
+import { emitQuestAction } from "@shared/utils/quest-events.util.js";
 import { requireGuildMember } from "@shared/utils/guild-context.util.js";
 
 import { GIFT_SENT, GIFT_TO_BOT, GIFT_TO_SELF, GIFT_TO_EXCLUDED, GIFT_NOT_ENOUGH_POINTS } from "../economy.messages.js";
@@ -64,5 +65,7 @@ export class GiftCommand extends Command implements CustomDeniedMessages {
         balance: charged.points,
       }),
     );
+
+    emitQuestAction({ guildId, userId: member.id, action: "gift", value: amount });
   }
 }

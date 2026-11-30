@@ -3,6 +3,7 @@ import { recordBeg, claimDailyBeg } from "@core/services/user.service.js";
 
 import { randomInt } from "@shared/utils/random-int.util.js";
 import { pickRandom } from "@shared/utils/pick-random.util.js";
+import { emitQuestAction } from "@shared/utils/quest-events.util.js";
 import { formatMessage } from "@shared/utils/format-message.util.js";
 import { requireGuildMember } from "@shared/utils/guild-context.util.js";
 
@@ -100,5 +101,7 @@ export class BegCommand extends Command {
     } else {
       await interaction.reply(content);
     }
+
+    emitQuestAction({ guildId, userId, action: "beg_success" });
   }
 }

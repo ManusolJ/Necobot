@@ -1,0 +1,1 @@
+ALTER TABLE "user_state" ADD COLUMN "quest_completed_at" timestamp with time zone;

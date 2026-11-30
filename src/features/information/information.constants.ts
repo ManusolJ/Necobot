@@ -108,6 +108,10 @@ export const INFO_COMMAND_GROUPS: readonly CommandGroup[] = [
         name: "profile",
         description: "Muestra tus estadísticas del servidor.",
       },
+      {
+        name: "quest",
+        description: "Muestra la misión del día y tu progreso.",
+      },
     ],
   },
   {

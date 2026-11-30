@@ -68,6 +68,10 @@ function guildUser(overrides: Partial<GuildUser> = {}): GuildUser {
     birthdayWarnedYear: null,
     lastBeggedAt: null,
     lastDrunkAt: null,
+    questProgress: 0,
+    questProgressAt: null,
+    questCompletedAt: null,
+    questsCompleted: 0,
     excludedAt: null,
     ...overrides,
   };

@@ -18,6 +18,7 @@ import {
   upsertGuildChannel,
   upsertGuildSettings,
   findChannelsByPurpose,
+  claimGuildQuestStart,
 } from "@core/repositories/guild.repository.js";
 
 export async function getGuildSettings(guildId: string): Promise<GuildSettings | undefined> {
@@ -87,4 +88,14 @@ export async function getChannelsByPurpose(purpose: ChannelPurpose): Promise<Gui
 
 export async function getGuildChannel(guildId: string, purpose: ChannelPurpose): Promise<GuildChannel | undefined> {
   return findGuildChannel(guildId, purpose);
+}
+
+/** Starts the guild's quest for the day beginning at `startedAt`. False when it had already started. */
+export async function startGuildQuest(input: {
+  guildId: string;
+  questId: string;
+  startedAt: Date;
+  usedQuestIds: readonly string[];
+}): Promise<boolean> {
+  return (await claimGuildQuestStart(input)) !== undefined;
 }

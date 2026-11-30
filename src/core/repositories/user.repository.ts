@@ -3,7 +3,7 @@ import type { DbExecutor } from "@infrastructure/database/client.js";
 import { db } from "@infrastructure/database/client.js";
 import { userData, userState, userStats } from "@infrastructure/database/schema/user.schema.js";
 
-import type { Birthday, GuildUser } from "@core/types/user.types.js";
+import type { Birthday, GuildUser, QuestAdvance } from "@core/types/user.types.js";
 
 import type { SQL } from "drizzle-orm";
 import type { PgTable, PgUpdateSetSource } from "drizzle-orm/pg-core";
@@ -57,12 +57,16 @@ const GUILD_USER_COLUMNS = {
   uwufiedMessagesLeft: userState.uwufiedMessagesLeft,
   lastBeggedAt: userState.lastBeggedAt,
   lastDrunkAt: userState.lastDrunkAt,
+  questProgress: userState.questProgress,
+  questProgressAt: userState.questProgressAt,
+  questCompletedAt: userState.questCompletedAt,
   historicalPoints: userStats.historicalPoints,
   timesBegged: userStats.timesBegged,
   timesSlapped: userStats.timesSlapped,
   scannedThings: userStats.scannedThings,
   activatedMines: userStats.activatedMines,
   monstersDrunk: userStats.monstersDrunk,
+  questsCompleted: userStats.questsCompleted,
 };
 
 function memberOf(table: UserTable, guildId: string, userId: string): SQL | undefined {
@@ -510,4 +514,78 @@ export async function recordBegAttempt(
     },
     executor,
   );
+}
+
+/**
+ * Adds `amount` to the member's progress on the quest that started at `startedAt` (progress from an older quest
+ * starts again from zero). Reaching `goal` stamps the quest as completed and pays `reward`, counted as historical
+ * points, in the same transaction. A member who already completed this quest is left untouched.
+ */
+export async function advanceGuildUserQuest(
+  input: {
+    guildId: string;
+    userId: string;
+    startedAt: Date;
+    amount: number;
+    goal: number;
+    reward: number;
+  },
+  executor: DbExecutor = db,
+): Promise<QuestAdvance> {
+  const { guildId, userId, startedAt, amount, goal, reward } = input;
+
+  return executor.transaction(async (tx) => {
+    for (const table of [userData, userState, userStats]) {
+      await upsertRow(tx, table, guildId, userId, undefined);
+    }
+
+    // Completed means this quest's progress already reached the goal: no clock involved. The row lock taken here
+    // holds until the transaction ends, so two actions at once cannot both complete it.
+    const [advanced] = await tx
+      .update(userState)
+      .set({
+        questProgress: sql`CASE WHEN ${eq(userState.questProgressAt, startedAt)} THEN ${userState.questProgress} + ${amount} ELSE ${amount} END`,
+        questProgressAt: startedAt,
+      })
+      .where(
+        and(
+          memberOf(userState, guildId, userId),
+          or(
+            isNull(userState.questProgressAt),
+            ne(userState.questProgressAt, startedAt),
+            lt(userState.questProgress, goal),
+          ),
+        ),
+      )
+      .returning({ progress: userState.questProgress });
+
+    if (!advanced) {
+      return { status: "already_completed" };
+    }
+
+    if (advanced.progress < goal) {
+      return { status: "progress", progress: advanced.progress };
+    }
+
+    await tx
+      .update(userState)
+      .set({ questCompletedAt: new Date(), points: sql`${userState.points} + ${reward}` })
+      .where(memberOf(userState, guildId, userId));
+
+    await tx
+      .update(userStats)
+      .set({
+        historicalPoints: sql`${userStats.historicalPoints} + ${reward}`,
+        questsCompleted: sql`${userStats.questsCompleted} + 1`,
+      })
+      .where(memberOf(userStats, guildId, userId));
+
+    const user = await findGuildUser(guildId, userId, tx);
+
+    if (!user) {
+      throw new Error(`Member ${userId} vanished while completing a quest in ${guildId}`);
+    }
+
+    return { status: "completed", user };
+  });
 }

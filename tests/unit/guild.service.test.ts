@@ -50,7 +50,7 @@ function guildSettings(overrides: Partial<GuildSettings> = {}): GuildSettings {
 }
 
 function guildState(activeMines: number): GuildState {
-  return { guildId: GUILD, activeMines };
+  return { guildId: GUILD, activeMines, questId: null, questStartedAt: null, usedQuestIds: [] };
 }
 
 function updatesOf(call = 0): Partial<GuildSettingsInsert> {

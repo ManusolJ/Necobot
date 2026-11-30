@@ -10,6 +10,7 @@ import type { PaidActionOutcome } from "@core/services/paid-action.service.js";
 
 import { payForAction } from "@core/services/paid-action.service.js";
 
+import { emitQuestAction } from "@shared/utils/quest-events.util.js";
 import { getUserErrorMessage } from "@shared/utils/error-messages.util.js";
 import { botCanSpeakInChannel } from "@shared/utils/verify-bot-permissions.util.js";
 import { requireGuildMember, requireBotMember } from "@shared/utils/guild-context.util.js";
@@ -121,5 +122,7 @@ export class SpeakCommand extends Command {
     await interaction.editReply(
       `Reproduciendo **${label}** en <#${voiceChannel.id}>. Te ha costado **${SPEAK_COST}** puntos; te quedan **${outcome.balance.points}**.`,
     );
+
+    emitQuestAction({ guildId, userId, action: "speak" });
   }
 }

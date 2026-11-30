@@ -2,6 +2,7 @@ import { subtractPointsFromUser } from "@core/services/user.service.js";
 import { armMines, getGuildSettings } from "@core/services/guild.service.js";
 
 import { formatMessage } from "@shared/utils/format-message.util.js";
+import { emitQuestAction } from "@shared/utils/quest-events.util.js";
 import { requireGuildMember } from "@shared/utils/guild-context.util.js";
 
 import { MAX_MINES_PER_PURCHASE, MINE_COST } from "../minefield.constants.js";
@@ -67,5 +68,7 @@ export class MinefieldCommand extends Command {
         balance: charged.points,
       }),
     );
+
+    emitQuestAction({ guildId, userId: member.id, action: "mines_planted", amount: quantity });
   }
 }

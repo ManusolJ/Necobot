@@ -52,6 +52,10 @@ function user(overrides: Partial<GuildUser> & Pick<GuildUser, "userId">): GuildU
     birthdayWarnedYear: null,
     lastBeggedAt: null,
     lastDrunkAt: null,
+    questProgress: 0,
+    questProgressAt: null,
+    questCompletedAt: null,
+    questsCompleted: 0,
     excludedAt: null,
     ...overrides,
   };

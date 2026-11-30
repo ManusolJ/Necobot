@@ -39,6 +39,11 @@ export const userState = pgTable(
     // Last /beg and last /monster-time attempt. Each is allowed once per day in BOT_TIMEZONE.
     lastBeggedAt: timestamp("last_begged_at", { withTimezone: true }),
     lastDrunkAt: timestamp("last_drinked_at", { withTimezone: true }),
+    // Daily quest. Progress belongs to the quest that started at questProgressAt; a newer quest starts it again
+    // from zero. That quest is done once progress reaches its goal; questCompletedAt records when.
+    questProgress: integer("quest_progress").notNull().default(0),
+    questProgressAt: timestamp("quest_progress_at", { withTimezone: true }),
+    questCompletedAt: timestamp("quest_completed_at", { withTimezone: true }),
   },
   (table) => [
     primaryKey({ columns: [table.guildId, table.userId] }),
@@ -63,6 +68,7 @@ export const userStats = pgTable(
     scannedThings: integer("scanned_things").notNull().default(0),
     activatedMines: integer("activated_mines").notNull().default(0),
     monstersDrunk: integer("monsters_drinked").notNull().default(0),
+    questsCompleted: integer("quests_completed").notNull().default(0),
   },
   (table) => [
     primaryKey({ columns: [table.guildId, table.userId] }),

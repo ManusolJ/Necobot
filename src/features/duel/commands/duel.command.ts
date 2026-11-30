@@ -6,6 +6,7 @@ import { getGuildUser, grantPoints } from "@core/services/user.service.js";
 import type { CustomDeniedMessages } from "@shared/types/command.types.js";
 
 import { pickRandom } from "@shared/utils/pick-random.util.js";
+import { emitQuestAction } from "@shared/utils/quest-events.util.js";
 import { formatMessage } from "@shared/utils/format-message.util.js";
 import { EMBED_COLOR } from "@shared/constants/branding.constants.js";
 import { requireGuildMember, requireBotMember } from "@shared/utils/guild-context.util.js";
@@ -230,6 +231,10 @@ export class DuelCommand extends Command implements CustomDeniedMessages {
         const pool = { draw: DUEL_BOT_DRAW, challenger: DUEL_BOT_WIN, target: DUEL_BOT_LOSE }[outcome];
 
         await button.update(conclude(embed, formatMessage(pickRandom(pool), replacements)));
+
+        if (outcome === "challenger") {
+          emitQuestAction({ guildId, userId: member.id, action: "duel_bot_win" });
+        }
       });
     });
 
@@ -421,7 +426,7 @@ export class DuelCommand extends Command implements CustomDeniedMessages {
         // Stopped before settling, so the timer cannot also settle the duel as abandoned.
         collector.stop(HANDLED);
 
-        const description = await this.settleDuel(
+        const { description, winnerId } = await this.settleDuel(
           sessionId,
           challengerId,
           targetId,
@@ -431,6 +436,10 @@ export class DuelCommand extends Command implements CustomDeniedMessages {
         );
 
         await button.update(conclude(baseEmbed, description));
+
+        if (winnerId) {
+          emitQuestAction({ guildId, userId: winnerId, action: "duel_win", value: bet });
+        }
       });
     });
 
@@ -451,12 +460,12 @@ export class DuelCommand extends Command implements CustomDeniedMessages {
     challengerChoice: RpsChoice,
     targetChoice: RpsChoice,
     bet: number,
-  ): Promise<string> {
+  ): Promise<{ description: string; winnerId?: string }> {
     const outcome = resolveRps(challengerChoice, targetChoice);
 
     if (outcome === "draw") {
       await settleDuelDraw(sessionId, challengerId, targetId, bet);
-      return formatMessage(pickRandom(DUEL_DRAW), { a: `<@${challengerId}>`, b: `<@${targetId}>` });
+      return { description: formatMessage(pickRandom(DUEL_DRAW), { a: `<@${challengerId}>`, b: `<@${targetId}>` }) };
     }
 
     const challengerWins = outcome === "challenger";
@@ -465,13 +474,15 @@ export class DuelCommand extends Command implements CustomDeniedMessages {
 
     await settleDuelWin(sessionId, winnerId, bet);
 
-    return formatMessage(pickRandom(DUEL_WIN), {
+    const description = formatMessage(pickRandom(DUEL_WIN), {
       winner: `<@${winnerId}>`,
       loser: `<@${loserId}>`,
       amount: bet,
       winnerChoice: choiceLabel(challengerWins ? challengerChoice : targetChoice),
       loserChoice: choiceLabel(challengerWins ? targetChoice : challengerChoice),
     });
+
+    return { description, winnerId };
   }
 
   /** Whoever chose gets their stake back; whoever did not loses it. */

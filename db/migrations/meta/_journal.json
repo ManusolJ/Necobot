@@ -8,6 +8,20 @@
       "when": 1791937539216,
       "tag": "0000_postgres_baseline",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795797104442,
+      "tag": "0001_add_quest_completed_at_col",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796029194658,
+      "tag": "0002_add_daily_quests",
+      "breakpoints": true
     }
   ]
 }

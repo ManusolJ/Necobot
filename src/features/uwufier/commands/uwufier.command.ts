@@ -2,6 +2,7 @@ import { setUserUwufication } from "@core/services/user.service.js";
 import { payForAction } from "@core/services/paid-action.service.js";
 
 import { pickRandom } from "@shared/utils/pick-random.util.js";
+import { emitQuestAction } from "@shared/utils/quest-events.util.js";
 import { formatMessage } from "@shared/utils/format-message.util.js";
 import { requireGuildMember } from "@shared/utils/guild-context.util.js";
 
@@ -59,6 +60,9 @@ export class UwufierCommand extends Command {
 
     if (!outcome.paid) {
       await interaction.reply({ content: UWUFY_NO_POINTS, flags: MessageFlags.Ephemeral });
+      return;
     }
+
+    emitQuestAction({ guildId, userId: member.id, action: "uwufy" });
   }
 }

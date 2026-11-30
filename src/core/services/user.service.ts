@@ -1,7 +1,7 @@
 import { db } from "@infrastructure/database/client.js";
 import { GuildUserPersistError } from "@infrastructure/errors/domain.errors.js";
 
-import type { Birthday, GuildUser } from "@core/types/user.types.js";
+import type { Birthday, GuildUser, QuestAdvance } from "@core/types/user.types.js";
 
 import {
   findGuildUser,
@@ -23,6 +23,7 @@ import {
   findGuildUserExcludedAt,
   findGuildUserUwufiedMessagesLeft,
   lockGuildUserBalances,
+  advanceGuildUserQuest,
 } from "@core/repositories/user.repository.js";
 
 import { nowInBotZone } from "@shared/utils/calendar.util.js";
@@ -256,4 +257,16 @@ export async function confiscatePointsPercent(
 
     return user ? { taken, user } : undefined;
   });
+}
+
+/**
+ * Adds progress to the member's quest that started at `startedAt`, and completes it (paying `reward` as historical
+ * points) when it reaches `goal`. A quest already completed is left alone.
+ */
+export async function advanceQuest(
+  guildId: string,
+  userId: string,
+  quest: { startedAt: Date; amount: number; goal: number; reward: number },
+): Promise<QuestAdvance> {
+  return advanceGuildUserQuest({ guildId, userId, ...quest });
 }

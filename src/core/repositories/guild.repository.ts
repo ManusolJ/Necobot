@@ -11,7 +11,7 @@ import type {
 import { db } from "@infrastructure/database/client.js";
 import { guildState, guildChannels, guildSettings } from "@infrastructure/database/schema/guild.schema.js";
 
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
 
 export async function findGuildSettings(
   guildId: string,
@@ -110,6 +110,31 @@ export async function findGuildChannel(
     .select()
     .from(guildChannels)
     .where(and(eq(guildChannels.guildId, guildId), eq(guildChannels.purpose, purpose)));
+
+  return row;
+}
+
+/**
+ * Makes `questId` the guild's quest from `startedAt` and saves the round's used quests. Only applies when the
+ * current quest started before `startedAt`, so it starts each day's quest once. Returns undefined when today's quest
+ * had already started, or the guild never ran setup.
+ */
+export async function claimGuildQuestStart(
+  input: { guildId: string; questId: string; startedAt: Date; usedQuestIds: readonly string[] },
+  executor: DbExecutor = db,
+): Promise<GuildState | undefined> {
+  const { guildId, questId, startedAt, usedQuestIds } = input;
+
+  const [row] = await executor
+    .update(guildState)
+    .set({ questId, questStartedAt: startedAt, usedQuestIds: [...usedQuestIds] })
+    .where(
+      and(
+        eq(guildState.guildId, guildId),
+        or(isNull(guildState.questStartedAt), lt(guildState.questStartedAt, startedAt)),
+      ),
+    )
+    .returning();
 
   return row;
 }

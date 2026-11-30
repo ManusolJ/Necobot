@@ -1,6 +1,7 @@
 import { recordScan } from "@core/services/user.service.js";
 
 import { pickRandom } from "@shared/utils/pick-random.util.js";
+import { emitQuestAction } from "@shared/utils/quest-events.util.js";
 import { formatMessage } from "@shared/utils/format-message.util.js";
 import { requireGuildMember } from "@shared/utils/guild-context.util.js";
 
@@ -63,6 +64,15 @@ export class ScanCommand extends Command {
       content: this.buildReply(result, member.displayName),
       files: [file],
     });
+
+    if (result.status !== "unavailable") {
+      emitQuestAction({
+        guildId,
+        userId: member.id,
+        action: "scan",
+        ...(result.status === "tagged" ? { tag: result.tagId } : {}),
+      });
+    }
   }
 
   private buildReply(result: VisionResult, displayName: string): string {

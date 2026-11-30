@@ -2,6 +2,8 @@ import { logger } from "@infrastructure/config/logger.config.js";
 
 import { isUserExcluded } from "@core/services/user.service.js";
 
+import { emitQuestAction } from "@shared/utils/quest-events.util.js";
+
 import { generateChatReply } from "../conversation.service.js";
 import {
   AI_BUSY_REPLY,
@@ -100,6 +102,11 @@ export class MentionReplyListener extends Listener<typeof Events.MessageCreate> 
         content: (reply ?? AI_FALLBACK_REPLY).slice(0, AI_REPLY_MAX_LENGTH),
         allowedMentions,
       });
+
+      // Only a real answer counts: the fallback means the model never replied.
+      if (reply) {
+        emitQuestAction({ guildId: message.guildId, userId: message.author.id, action: "bot_mention" });
+      }
     } catch (error) {
       logger.error({ err: error, channelId: message.channelId, userId: message.author.id }, "Mention reply failed");
     } finally {

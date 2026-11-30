@@ -3,6 +3,7 @@ import { payForAction } from "@core/services/paid-action.service.js";
 
 import { assetPath } from "@shared/utils/asset-path.util.js";
 import { pickRandom } from "@shared/utils/pick-random.util.js";
+import { emitQuestAction } from "@shared/utils/quest-events.util.js";
 import { formatMessage } from "@shared/utils/format-message.util.js";
 import { requireGuildMember } from "@shared/utils/guild-context.util.js";
 
@@ -53,6 +54,9 @@ export class SlapCommand extends Command {
 
     if (!outcome.paid) {
       await interaction.reply({ content: NO_POINTS_MESSAGE, flags: MessageFlags.Ephemeral });
+      return;
     }
+
+    emitQuestAction({ guildId, userId: member.id, action: "slap" });
   }
 }

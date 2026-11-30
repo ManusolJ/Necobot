@@ -1,9 +1,13 @@
+import type { QuestActionEvent } from "@shared/types/quest.types.js";
+
+import { questEvents, QUEST_ACTION_EVENT } from "@shared/utils/quest-events.util.js";
+
 import { BEG_MINIMUM_REWARD, BEG_FIRST_PASS_CHANCE, BEG_RETRY_PASS_CHANCE } from "@features/beg/beg.constants.js";
 
 import type { ChatInputCommandInteraction } from "discord.js";
 
 import { container } from "@sapphire/framework";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 const GUILD = "guild-1";
 const BEGGAR = "beggar-1";
@@ -141,5 +145,38 @@ describe("BegCommand", () => {
 
     expect(recordBeg).toHaveBeenCalledWith(GUILD, BEGGAR, 0);
     expect(followUp).not.toHaveBeenCalled();
+  });
+});
+
+describe("BegCommand quest action", () => {
+  function captureQuestActions(): QuestActionEvent[] {
+    const events: QuestActionEvent[] = [];
+    const listener = (event: QuestActionEvent): void => {
+      events.push(event);
+    };
+    questEvents.on(QUEST_ACTION_EVENT, listener);
+    onTestFinished(() => {
+      questEvents.off(QUEST_ACTION_EVENT, listener);
+    });
+    return events;
+  }
+
+  // "Indigente Profesional" counts begs that paid, so only those are reported.
+  it("reports a beg that paid", async () => {
+    const events = captureQuestActions();
+    rolls(PASS);
+
+    await command.chatInputRun(stubInteraction());
+
+    expect(events).toEqual([{ guildId: GUILD, userId: BEGGAR, action: "beg_success" }]);
+  });
+
+  it("does not report a beg that failed", async () => {
+    const events = captureQuestActions();
+    rolls(FIRST_MISS);
+
+    await command.chatInputRun(stubInteraction());
+
+    expect(events).toEqual([]);
   });
 });

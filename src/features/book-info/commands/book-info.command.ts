@@ -1,3 +1,5 @@
+import { emitQuestAction } from "@shared/utils/quest-events.util.js";
+
 import { primaryLanguage } from "../book-match.util.js";
 import { findBook, buildBookEmbed } from "../book-info.service.js";
 import { BOOK_NOT_FOUND, BOOK_UNAVAILABLE } from "../book-info.messages.js";
@@ -51,6 +53,10 @@ export class BookInfoCommand extends Command {
 
     if (result.status === "found") {
       await interaction.editReply({ embeds: [buildBookEmbed(result.book, language)] });
+
+      if (interaction.guildId) {
+        emitQuestAction({ guildId: interaction.guildId, userId: interaction.user.id, action: "book_found" });
+      }
       return;
     }
 
