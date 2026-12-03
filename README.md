@@ -44,19 +44,27 @@ confiscated and occasionally lost to bad luck, so the features interlock instead
 sitting next to each other as unrelated toys. Penalties can push a balance below zero,
 and debt has to be earned back before spending again.
 
-- **Earning** - begging (with a daily cooldown and a chance to fail), birthday gifts and much more. Every grant from
-  the bot is tracked as a lifetime total on the user's profile.
+- **Earning** - begging (with a daily cooldown and a chance to fail), birthday gifts,
+  showing the bot a Monster can on a Friday, and the daily quest. Every grant from the
+  bot is tracked as a lifetime total on the user's profile.
+- **Daily quests** - every day at noon the bot posts its greeting with a new quest drawn
+  from a pool (beg successfully, scan a cat, win a duel...), never the same one two days
+  in a row. Progress is tracked per member, everyone who reaches the goal gets the
+  reward, and `/quest` shows how far along you are.
 - **Spending** - planting mines in the main channel, making the bot join a voice
   channel and play a clip, slapping people, and putting someone's next few messages
   through an uwufier.
 - **Wagering** - rock-paper-scissors duels against another member for a stake, or
   against the bot for a token prize.
 - **Image recognition** - show the bot a picture and it says what it sees, using a
-  local zero-shot classifier.
+  local zero-shot classifier. The same model checks the Friday Monster can.
+- **Book lookup** - `/book-info` finds a book and its synopsis, in the user's language
+  when an edition has one, from Google Books with Wikipedia as the fallback.
 - **In-character chat** - mention the bot and a locally hosted model answers as the
   character, with a short per-channel memory.
-- **Scheduled** - reminders, birthday announcements a week ahead and on the day, and a
-  daily copypasta pulled from Reddit into a dedicated channel.
+- **Scheduled** - a daily greeting that opens the day's quest, reminders, birthday
+  announcements a week ahead and on the day, and a daily copypasta pulled from Reddit
+  into a dedicated channel.
 - **Moderation and admin** - opting users out of everything, confiscating points,
   bulk-deleting messages with an archive copy in a thread, per-guild settings for the
   main channel and purpose-specific channels, and an owner-only command to inspect and
@@ -112,17 +120,23 @@ and closes the message it left behind.
 
 ### Scheduling
 
-**BullMQ** on Redis backs both the cron-style jobs (birthday sweep, daily copypasta) and
-the delayed ones (reminders). Jobs survive restarts, retry with backoff, and the
-birthday sweep also runs a catch-up on boot in case the bot was down at the scheduled hour.
+**BullMQ** on Redis backs both the cron-style jobs (daily greeting and quest, birthday
+sweep, daily copypasta) and the delayed ones (reminders). Jobs survive restarts, retry
+with backoff, and the greeting and the birthday sweep also run a catch-up on boot in case
+the bot was down at the scheduled hour. The day's quest is claimed in the database before
+anything is posted, so the cron run and the catch-up never post it twice.
 
 ### AI, all local
 
 Mentions go to a persona model served by [Ollama](https://ollama.com/) (built from
-`ai/necoarc.Modelfile`). Images go through a CLIP zero-shot classifier via
-transformers.js, warmed up on startup and cached on disk. The uwufier is a local library
-too. Nothing a user writes or posts leaves the machine; the only outbound traffic is the
-copypasta fetch.
+`ai/necoarc.Modelfile`). `ai/bakeoff.py` runs the same persona and prompts against
+several base models on the Ollama host and writes a side-by-side report, to pick the next
+base model by reading the replies rather than by benchmarks. Images go through a CLIP
+zero-shot classifier via transformers.js, warmed up on startup and cached on disk
+(`npm run vision:calibrate` tunes its labels against a local set of test images). The
+uwufier is a local library too. Nothing a user writes or posts leaves the machine: the
+only outbound traffic is the copypasta fetch from Reddit and the title and author typed
+into `/book-info`, sent to Google Books and Wikipedia.
 
 > [!NOTE]
 > The chat responses are frequently incoherent and rarely useful. **This is mostly
@@ -230,13 +244,16 @@ npm run db:generate -- <name>   # after changing the schema
 Live and in continuous use on one private server. Not built to be a public, multi-guild
 bot.
 
-- [x] Scheduled features on the task infrastructure: birthdays and the daily copypasta.
+- [x] Scheduled features on the task infrastructure: birthdays, the daily copypasta and
+      the daily greeting.
 - [x] Stateful games that survive restarts.
-- [ ] More scheduled features: a daily greeting, a weekly economy leaderboard and a
-      weekly lottery.
+- [x] Daily quests that reward using the rest of the bot.
+- [ ] More scheduled features: a weekly economy leaderboard and a weekly lottery.
 - [ ] An admin `inspect` command for reading a user's raw economy record.
 - [ ] Localization of all user facing messages to english.
 - [ ] More minigames feeding the same economy.
+- [ ] [Necocasino](https://github.com/ManusolJ/necocasino), a web casino where points
+      become chips and back, sharing this bot's database (in progress).
 
 ---
 
