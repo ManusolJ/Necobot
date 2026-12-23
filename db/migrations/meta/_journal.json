@@ -22,6 +22,20 @@
       "when": 1796029194658,
       "tag": "0002_add_daily_quests",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798029230303,
+      "tag": "0003_add_gambled_points",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798029232599,
+      "tag": "0004_grant_casino_access",
+      "breakpoints": true
     }
   ]
 }

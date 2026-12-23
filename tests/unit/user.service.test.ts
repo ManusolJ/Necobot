@@ -72,6 +72,7 @@ function guildUser(overrides: Partial<GuildUser> = {}): GuildUser {
     questProgressAt: null,
     questCompletedAt: null,
     questsCompleted: 0,
+    gambledPoints: 0,
     excludedAt: null,
     ...overrides,
   };

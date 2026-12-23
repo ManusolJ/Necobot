@@ -67,6 +67,7 @@ const GUILD_USER_COLUMNS = {
   activatedMines: userStats.activatedMines,
   monstersDrunk: userStats.monstersDrunk,
   questsCompleted: userStats.questsCompleted,
+  gambledPoints: userStats.gambledPoints,
 };
 
 function memberOf(table: UserTable, guildId: string, userId: string): SQL | undefined {

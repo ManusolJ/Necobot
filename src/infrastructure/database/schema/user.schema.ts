@@ -69,6 +69,8 @@ export const userStats = pgTable(
     activatedMines: integer("activated_mines").notNull().default(0),
     monstersDrunk: integer("monsters_drinked").notNull().default(0),
     questsCompleted: integer("quests_completed").notNull().default(0),
+    // Lifetime points spent on casino chips. Written only by the casino API; cashing out never lowers it.
+    gambledPoints: integer("gambled_points").notNull().default(0),
   },
   (table) => [
     primaryKey({ columns: [table.guildId, table.userId] }),
